@@ -86,3 +86,4 @@ def man(n,dx=0,hairn=9000,lod=1):
     return M_
 def suitco(M_):
     bpy.context.view_layer.update();dg=bpy.context.evaluated_depsgraph_get();e=M_['suit'].evaluated_get(dg);me=e.to_mesh();a=np.empty(len(me.vertices)*3,np.float32);me.vertices.foreach_get('co',a);a=a.reshape(-1,3);w=np.array(M_['suit'].matrix_world);e.to_mesh_clear();return (a@w[:3,:3].T+w[:3,3])-np.array([0,0,H0])
+def shiftx(M_,dx):M_['dx']=dx;M_['rig'].location.x+=dx;M_['hair'] and attach_hair(M_['rig'],M_['hair'])
