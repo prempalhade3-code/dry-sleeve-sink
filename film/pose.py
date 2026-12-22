@@ -40,3 +40,4 @@ def rotw(n,q,piv=None): # rotate bone in world space about its head
     m=M.Translation(p)@q.to_matrix().to_4x4()@M.Translation(-p)@(W@pb(n).matrix);pb(n).matrix=W.inverted()@m;up()
 wh=lambda n:rig.matrix_world@pb(n).head
 POSES={};up3=V((0,0,1))
+def store(k):POSES[k]=dict(loc=list(rig.location),bones={p.name:[*p.matrix_basis.to_quaternion(),*p.matrix_basis.to_translation()] for p in rig.pose.bones})
