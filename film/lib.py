@@ -210,3 +210,6 @@ def hair(n=9000,col=(.028,.018,.012)):
     r=cu.attributes.new('radius','FLOAT','POINT');r.data.foreach_set('value',np.tile(np.linspace(.00011,.00003,L),len(PT)).astype(np.float32))
     o=link(bpy.data.objects.new('hair',cu));m=bpy.data.materials.new('hairm');m.use_nodes=True;t_=m.node_tree;h=t_.nodes.new('ShaderNodeBsdfHairPrincipled');h.inputs['Color'].default_value=(*col,1);h.inputs['Roughness'].default_value=.32;h.inputs['Random Roughness'].default_value=.3;lk(m,h.outputs[0],t_.nodes['Material Output'].inputs[0]);cu.materials.append(m)
     o['cap']=1;return o
+def attach_hair(rig,o):
+    # cap is rigid with the head bone: follow the bone relative to rest
+    bpy.context.view_layer.update();pb=rig.pose.bones['head'];o.matrix_world=rig.matrix_world@pb.matrix@rig.data.bones['head'].matrix_local.inverted()
