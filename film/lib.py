@@ -222,3 +222,14 @@ def skin():
             if ol:lk(m,ol[0].from_socket,bp.inputs['Normal'])
             lk(m,bp.outputs[0],b.inputs['Normal'])
 
+def fix(h):
+    m=h['short02'].material_slots[0].material;b=bs(m);l=b.inputs['Base Color'].links[0];m.node_tree.links.remove(l);b.inputs['Base Color'].default_value=(.012,.008,.006,1);b.inputs['Roughness'].default_value=.75;b.inputs['Specular IOR Level'].default_value=.1
+    o=h['short02'];
+    e=h['high-poly'].material_slots[0].material;t=tex(e)[0];t.image=bpy.data.images.load(R+'/film/assets_mh/eyes/materials/brownlight_eye.png');b=bs(e);b.inputs['Roughness'].default_value=.06;b.inputs['Coat Weight'].default_value=1;b.inputs['Coat Roughness'].default_value=.0
+    g=nd(e,'ShaderNodeGamma');g.inputs[1].default_value=.95;src=b.inputs['Base Color'].links[0].from_socket;lk(e,src,g.inputs[0]);lk(e,g.outputs[0],b.inputs['Base Color'])
+    m=h['eyelashes01'].material_slots[0].material;b=bs(m);m.node_tree.links.remove(b.inputs['Base Color'].links[0]);b.inputs['Base Color'].default_value=(.01,.007,.005,1);b.inputs['Roughness'].default_value=1;b.inputs['Specular IOR Level'].default_value=0
+    for s in h['Human'].material_slots:
+        m=s.material
+        for n in m.node_tree.nodes if m else []:
+            if n.type=='GROUP' and 'SSS strength' in n.inputs:
+                n.inputs['SSS strength'].default_value=.10;n.inputs['Roughness'].default_value=.5;n.inputs['colorMixIn'].default_value=(.55,.27,.13,1);n.inputs['colorMixInStrength'].default_value=.20;n.inputs['Pore strength'].default_value=.45;n.inputs['Clearcoat'].default_value=.06
