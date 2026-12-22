@@ -63,3 +63,24 @@ def cycles(samples=48,w=1920,h=1080,bounces=8,thr=.03):
     s.view_settings.view_transform='AgX';s.view_settings.look='AgX - Medium High Contrast'
 HH={}
 def OB(n):return HH[n]
+def man(n,dx=0,hairn=9000,lod=1):
+    global HH
+    f=os.path.abspath(f'film/blend/man_{n}.blend')
+    with bpy.data.libraries.load(f,link=False) as(a,b):names=list(a.objects);b.objects=list(a.objects)
+    HH={k:o for k,o in zip(names,b.objects)}
+    for o in b.objects:link(o)
+    su=HH['male_elegantsuit01']
+    for k,m in list(HH['Human'].modifiers.items()) if hasattr(HH['Human'].modifiers,'items') else []:pass
+    m=su.modifiers.new('sub0','SUBSURF');m.levels=m.render_levels=2
+    bpy.context.view_layer.objects.active=su
+    for q in list(su.modifiers):
+        if q.type=='SUBSURF' and q.name!='sub0':su.modifiers.remove(q)
+    with bpy.context.temp_override(object=su,active_object=su):
+        bpy.ops.object.modifier_move_to_index(modifier='sub0',index=0);bpy.ops.object.modifier_apply(modifier='sub0')
+    b_=HH['Human'];q=b_.modifiers.new('subd','SUBSURF');q.levels=q.render_levels=1
+    dress();skin();fix(HH);P=json.load(open(f'film/sim/{n}.pose.json'));rig=HH['Human.rig'];rig.rotation_mode='XYZ'
+    M_=dict(HH);M_.update(rig=rig,P=P,n=n,suit=su,body=HH['Human'])
+    apply_pose(rig,P,'wash');M_['wash_co']=suitco(M_)
+    if hairn:M_['hair']=hair(hairn);attach_hair(rig,M_['hair'])
+    if dx:shiftx(M_,dx)
+    return M_
