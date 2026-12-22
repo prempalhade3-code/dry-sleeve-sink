@@ -9,3 +9,9 @@ def T(d):return np.arange(int(d*SR))/SR
 def filt(x,f,k='low',o=2):return sosfilt(butter(o,np.array(f)/(SR/2),k,output='sos'),x,axis=0)
 def env(n,a,r):t=np.arange(n)/SR;L=n/SR;return np.clip(t/a,0,1)*np.clip((L-t)/r,0,1)
 hz=lambda m:440*2**((m-69)/12)
+def pluck(m,d=.7,br=.45):
+    f=hz(m);p=int(SR/f);n=int(d*SR);b=filt(rng.uniform(-1,1,p*3),min(9000,f*14))[p:2*p];y=np.empty(n);y[:p]=b
+    k=.985 if m<60 else .975
+    for s in range(p,n,p):
+        e=min(p,n-s);q=y[s-p:s];y[s:s+e]=(k*(br*q+(1-br)*np.roll(q,1)))[:e]
+    return y*np.exp(-np.arange(n)/SR*4.5)*env(n,.001,.03)
