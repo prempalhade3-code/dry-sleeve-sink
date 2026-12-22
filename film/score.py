@@ -8,3 +8,4 @@ def put(b,t,x,g=1,pan=0):
 def T(d):return np.arange(int(d*SR))/SR
 def filt(x,f,k='low',o=2):return sosfilt(butter(o,np.array(f)/(SR/2),k,output='sos'),x,axis=0)
 def env(n,a,r):t=np.arange(n)/SR;L=n/SR;return np.clip(t/a,0,1)*np.clip((L-t)/r,0,1)
+hz=lambda m:440*2**((m-69)/12)
