@@ -21,3 +21,5 @@ def saw(f,t,det=(0,),h=24):
         ff=f*2**(c/1200);ph=rng.uniform(0,6.28)
         for k in range(1,min(h,int(9000/f))+1):y=y+np.sin(2*np.pi*ff*k*t+ph*k)/k
     return y/len(det)
+def pad(ms,d,a=.3,r=.6,cut=1800,g=.12):
+    t=T(d);L=sum(saw(hz(m),t,(-9,4,11),16) for m in ms);R=sum(saw(hz(m),t,(-5,7,-12),16) for m in ms);return filt(np.stack([L,R],1),cut)*env(len(t),a,r)[:,None]*g
