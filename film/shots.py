@@ -125,3 +125,18 @@ def rig_light(e=1,c0=(0,.1,1)):
 def pedestal(n,x=0):
     g=GEO[n];a=g['a']+g['m'];yb=2*(g['b']+g['m']);d=mat('ped',(.018,.021,.027),.30,Coat_Weight=.3);xi=a-.012
     for lo,hi in(((-xi,.012,.0),(xi,.03,H0-.02)),((-xi,yb-.03,0),(xi,yb-.012,H0-.02)),((-xi,.012,0),(-xi+.018,yb-.012,H0-.02)),((xi-.018,.012,0),(xi,yb-.012,H0-.02))):boxm('ped',(lo[0]+x,lo[1],lo[2]),(hi[0]+x,hi[1],hi[2]),d,.002)
+def s5b():
+    cycles(7,bounces=6,thr=.06);stage(True,.35);porcelain();chrome();sink('reject',H0);pedestal('reject');m=man('reject');setwet(m,extra=[]);rig_light();S=Sim('reject',.0018);c=cam((0,0,1),(0,1,1),35)
+    red=mat('stamp',(.75,.015,.01),.28,Coat_Weight=.6);bs(red).inputs['Emission Color'].default_value=(1,.03,.01,1);bs(red).inputs['Emission Strength'].default_value=.55;tx=text('DISQUALIFIED',.115,red,.012,.0015,'stampt');bw,bh=.90,.19;fr=[]
+    for lo,hi in(((-bw/2,-bh/2,-.012),(bw/2,-bh/2+.012,.012)),((-bw/2,bh/2-.012,-.012),(bw/2,bh/2,.012)),((-bw/2,-bh/2,-.012),(-bw/2+.012,bh/2,.012)),((bw/2-.012,-bh/2,-.012),(bw/2,bh/2,.012))):fr.append(boxm('stampf',lo,hi,red,.002))
+    em=bpy.data.objects.new('stamp',None);link(em)
+    for o in(tx,*fr):o.parent=em
+    def f(k):
+        fr_=36+k*.9;P,_=S.raw(int(fr_));wmesh(S.surf(int(fr_),1.55,fr_%1));up=sm(62,78,k);sh=max(0,1-(k-99)/9)*(k>=99);cl=mix((1.02,.52,1.17),(.50,1.22,1.42),sm(44,80,k));bl=max(0,1-abs(k-72)/2.5)+max(0,1-abs(k-116)/2.5)
+        idle(m,k,head=(.62*up,-.10*up,.07*sm(84,94,k)),blink=min(1,bl),brow=.8*sm(82,92,k),frown=.9*up,eyes=cl if k>66 else None)
+        setcam(c,cl+V((math.sin(k*9.1),0,math.cos(k*7.7)))*.006*sh,mix((0,.17,.95-.0002*k),(0,.04,1.27),sm(46,80,k)),mix((44,0,0),(31,0,0),sm(46,80,k))[0],mix((0,.18,.93),(0,-.03,1.42),sm(56,76,k)),4)
+        bpy.context.view_layer.update();t=(k-94)/5;em.hide_render=k<94
+        for o in(tx,*fr):o.hide_render=k<94
+        z=max(1,1+1.8*(1-min(t,1))**2);q=c.rotation_quaternion;em.rotation_mode='QUATERNION';em.rotation_quaternion=q@Q((0,0,1),.13+.02*sh*math.sin(k*5));em.location=c.location+q@V((0,-.085,-.72));em.scale=(z*.62,)*3
+        ANCH.update(stream=(0,.19,H0+.02),hands=(0,.27,H0-.03))
+    return f
