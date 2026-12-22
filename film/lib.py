@@ -31,3 +31,5 @@ def fmesh(path,name,m=None):
     o=link(bpy.data.objects.new(name,me))
     if m:me.materials.append(m)
     return o
+def porcelain():
+    m=mat('porcelain',(.86,.87,.86),.07,0,Coat_Weight=.6,Coat_Roughness=.02,Subsurface_Weight=.04,Subsurface_Scale=.01);return m
