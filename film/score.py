@@ -90,3 +90,9 @@ put('fx',18.2,whoosh(.98,True,300,9000),.5);put('fx',F(460),boom(1.4),.5)
 groove(F(460),6,.5,[38,41,36],.95,[0,7,12,14,15,14,12,7],ac=3400);put('mus',F(460),pad([50,57,65],3.0,.05,.3,2400))
 for i in range(64):tt=F(461)+1.95*(i/64)**.8;put('fx',tt,blip(500+i*19,.10),.8,np.sin(i*.9)*.8)
 put('wet',F(508),bell(81,1.8),.5);put('wet',F(508)+.08,bell(86,1.8),.45);put('fx',F(504),servo(.7,120,260),.4)
+# ---- 5b the cheat
+t0=F(532);put('fx',t0-.35,whoosh(.4,False,300,5000),.4);put('fx',t0,stream(4.0,.1,.3),.055)
+for i,m in enumerate([50,None,57,None,53,None,57,None,49,None,56,None,52,None,57]):
+    if m:put('mus',t0+i*.262,pluck(m),.46,-.2);put('mus',t0+i*.262+.131,pluck(m+15 if i%4==0 else m+12,.4),.26,.3)
+put('wet',t0+2.72,bell(93,.8),.25)
+st=F(532+99);put('fx',st-.30,whoosh(.32,True,200,4000),.7);put('fx',st,boom(1.6),1.05);put('fx',st,filt(rng.normal(0,1,int(.12*SR)),2500)*np.exp(-T(.12)*45),1.2);put('wet',st,clap(),.7)
