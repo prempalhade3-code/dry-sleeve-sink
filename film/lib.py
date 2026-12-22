@@ -51,3 +51,7 @@ def area(l,t,e,s,col=(1,1,1),sy=None,vis=False):
     o=link(bpy.data.objects.new('area',d));look(o,l,t);o.visible_camera=vis;return o
 def world(col=(.02,.025,.03),s=1):
     w=bpy.data.worlds.new('w');C().world=w;w.use_nodes=True;b=w.node_tree.nodes['Background'];b.inputs[0].default_value=(*col,1);b.inputs[1].default_value=s;return w
+def cam(l,t,lens=50,f=None,fo=None,roll=0):
+    c=link(bpy.data.objects.new('cam',bpy.data.cameras.new('cam')));look(c,l,t,roll);c.data.lens=lens;c.data.clip_start=.005;C().camera=c
+    if f:c.data.dof.use_dof=True;c.data.dof.aperture_fstop=f;c.data.dof.focus_distance=(V(fo or t)-V(l)).length
+    return c
