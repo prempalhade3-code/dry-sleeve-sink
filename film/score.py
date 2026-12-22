@@ -127,3 +127,11 @@ for i,l in enumerate(L):
     s=int(l['at']*SR);e=s+len(a);duck[max(0,s-2400):e+4000]=.55
 k=np.hanning(9601);duck=fftconvolve(duck,k/k.sum(),'same')
 ir=rng.normal(0,1,(int(2.6*SR),2))*np.exp(-np.arange(int(2.6*SR))/SR*2.7)[:,None];ir=filt(filt(ir,6500),200,'high');ir[:int(.018*SR)]=0;ir/=np.sqrt((ir**2).sum(0))
+def rev(x):return np.stack([fftconvolve(x[:,c],ir[:,c])[:len(x)] for c in(0,1)],1)
+wet=rev(B['wet']+.05*B['fx']+.045*B['vo']);mus=B['mus']*1.45
+cutoff=np.ones(len(wet));i=int(F(1018)*SR);cutoff[i-3000:i+3000]=np.linspace(1,.05,6000);cutoff[i+3000:i+int(.9*SR)]=.05;j=i+int(.9*SR);cutoff[j:]=1.0;cutoff[j:j+4800]=np.linspace(.05,1,4800)
+mix=((mus+B['wet']*.7+wet*1.0*cutoff[:,None])*duck[:,None]+B['fx']*.95*(.35+.65*duck)[:,None])*.62+B['vo']*.98
+mix=mix[:N];mix=filt(mix,28,'high');pk=np.abs(mix).max();print('peak',pk);mix=np.tanh(mix*1.05)*.94;mix[-2400:]*=np.linspace(1,0,2400)[:,None];sf.write('film/mix.wav',mix.astype(np.float32),SR)
+for a in range(0,45,3):print(a,round(20*np.log10(np.sqrt((mix[a*SR:(a+3)*SR]**2).mean())+1e-9),1),end=' | ')
+
+print()
