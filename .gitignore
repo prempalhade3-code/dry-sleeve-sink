@@ -1,0 +1,28 @@
+# binaries built by solver/build.sh
+solver/run
+solver/film
+solver/mesh
+solver/fmesh
+solver/validate
+solver/drop
+
+# large generated data, attached to the release
+*.fr
+*.frames
+*.arm
+*.body
+*.spout
+film/sim/grid/
+film/sim/morph/
+film/render_final/
+film/final/
+site/*.bin
+
+# local environment
+film/venv/
+film/pylib/
+__pycache__/
+*.blend1
+*.log.tmp
+.DS_Store
+.archives/
