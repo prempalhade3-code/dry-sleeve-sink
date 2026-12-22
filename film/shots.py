@@ -195,3 +195,6 @@ def s7b():
                     if z>.008+h:X.append((x+.0012*math.sin(j*3),.001*math.cos(j*2),z-H0));R.append(.0019)
         wmesh(blobs(X or [(9,9,9)],R or [.001]));t=sm(0,78,k);a=math.radians(97-14*t);rr=.36-.03*t;setcam(c,(rr*math.cos(a),rr*math.sin(a),.085-.012*t),(0,0,.059),54,(0,.009,.06),9);ANCH['tubL']=(.030,0,0);ANCH['tubR']=(-.030,0,0)
     return f
+# ---- S8 glory, briefly
+def towelstand(x,y,z):
+    br=bpy.data.materials['brass'];cyl('tsb',(x,y,z+.006),.045,.012,br);cyl('tsp',(x,y,z+.21),.0045,.41,br);torus('tsr',(x,y,z+.345),.072,.0042,br,(math.pi/2,0,.35))
