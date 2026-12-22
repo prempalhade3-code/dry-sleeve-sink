@@ -21,3 +21,18 @@ The cohesion scale was calibrated against the period of an oscillating droplet. 
 
 `solvePose` in [solver/geom.h](../solver/geom.h) places a shoulder, elbow and wrist for a given body height and solves the posture that puts both hands under the stream while clearing the rim. Cuffs start 80 mm above the wrist crease. A design that a user cannot reach into is rejected.
 
+## where the water goes
+
+Each particle is removed and counted when it meets one of these conditions.
+
+| code | fate |
+|---:|---|
+| 0 | still in the basin |
+| 1 | drained |
+| 2 | reached a sleeve by running along the arm |
+| 3 | reached a sleeve as splash |
+| 4 | left over the front edge, toward the user |
+| 5 | landed on the counter |
+
+A particle counts as run-up if it touched the arm within the last 0.15 s before reaching the cuff.
+
