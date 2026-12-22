@@ -266,3 +266,5 @@ def wmesh(d,name='water',m=None,z=H0,loc=None):
 DES=json.load(open('film/designs.json'))
 def _sp(n):
     d=dict(a=.23,b=.17,m=.045,D=.15,n=2.3,p=2,q=3,yd=0,lip=0,fd=0);d.update({k:v for k,v in DES[n].items() if k in d});return d
+def Fcav(P,d):
+    k=np.maximum(-P[:,2]/d['D'],0);cy=d['m']+d['b']+d['yd']*d['b']*k;s=(np.abs(P[:,0]/d['a'])**d['n']+np.abs((P[:,1]-cy)/d['b'])**d['n']+1e-9)**(1/d['n']);s=s/(1-d['lip']*np.exp(-(k/.14)**2));return s**d['q']+k**d['p']-1
