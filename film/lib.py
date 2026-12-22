@@ -186,3 +186,27 @@ def face(rig,blink=0,brow=0,frown=0,smile=0,eyes=None):
         if smile or frown:rotworld(rig,'risorius03.'+s,Q((0,1,0),-sg*(.10*smile-.10*frown)))
         if eyes is not None:
             W=rig.matrix_world;pb=rig.pose.bones['eye.'+s];d0=(W@pb.tail-W@pb.head).normalized();rotworld(rig,'eye.'+s,d0.rotation_difference((V(eyes)-W@pb.head).normalized()))
+def hair(n=9000,col=(.028,.018,.012)):
+    # real strands grown off the hair cap, combed along the cap's flow
+    cap=OB('short02');me=cap.data;random.seed(4);import bisect
+    ps=[p for p in me.polygons];acc=[];t=0
+    for p in ps:t+=p.area;acc.append(t)
+    top=max(v.co.z for v in me.vertices);cy=sum(v.co.y for v in me.vertices)/len(me.vertices);lo=min(v.co.z for v in me.vertices);sc=(top-lo)
+    from mathutils.bvhtree import BVHTree
+    bt=BVHTree.FromPolygons([v.co for v in me.vertices],[tuple(p.vertices) for p in ps]);PT=[];L=6
+    crown=V((.012,cy+.035,top+.01))
+    for _ in range(n):
+        p=ps[bisect.bisect(acc,random.random()*t)%len(ps)];vs=[me.vertices[i].co for i in p.vertices];w=[random.random() for _ in vs];s=sum(w);q=sum((v*(k/s) for v,k in zip(vs,w)),V())
+        c,nn,_,_=bt.find_nearest(q)
+        if (q-V((0,cy,lo+sc*.45))).dot(nn)<0 or (q.z<lo+.34*sc and q.y<cy+.02):continue
+        ln=random.uniform(.020,.036);pts=[];x=q-nn*.002;lift=random.uniform(.0005,.0035);dv=None
+        for k in range(L):
+            pts.append(x);f=(x-crown);f=f-nn*f.dot(nn)
+            if x.y<cy-.03:f=f.normalized()+V((.75,0,.25))
+            f=(f-nn*f.dot(nn)).normalized()+V((random.uniform(-.13,.13),random.uniform(-.13,.13),random.uniform(-.13,.13)));dv=f if dv is None else dv*.5+f*.5
+            y=x+dv.normalized()*ln/(L-1);c,n2,_,_=bt.find_nearest(y);nn=n2 if n2 and n2.dot(nn)>0 else nn;x=(c if c else y)+nn*lift*min(1,(k+1)/2.5)
+        PT.append(pts)
+    cu=bpy.data.hair_curves.new('hair');cu.add_curves([L]*len(PT));cu.position_data.foreach_set('vector',np.array([[tuple(a) for a in p] for p in PT],np.float32).ravel())
+    r=cu.attributes.new('radius','FLOAT','POINT');r.data.foreach_set('value',np.tile(np.linspace(.00011,.00003,L),len(PT)).astype(np.float32))
+    o=link(bpy.data.objects.new('hair',cu));m=bpy.data.materials.new('hairm');m.use_nodes=True;t_=m.node_tree;h=t_.nodes.new('ShaderNodeBsdfHairPrincipled');h.inputs['Color'].default_value=(*col,1);h.inputs['Roughness'].default_value=.32;h.inputs['Random Roughness'].default_value=.3;lk(m,h.outputs[0],t_.nodes['Material Output'].inputs[0]);cu.materials.append(m)
+    o['cap']=1;return o
