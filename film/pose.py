@@ -35,3 +35,6 @@ for m in body.modifiers:
 SC=1.035
 rig.rotation_euler=(0,0,math.pi);rig.scale=(SC,)*3;up()
 def pb(n):return rig.pose.bones[n]
+def rotw(n,q,piv=None): # rotate bone in world space about its head
+    W=rig.matrix_world;p=W@pb(n).head if piv is None else piv
+    m=M.Translation(p)@q.to_matrix().to_4x4()@M.Translation(-p)@(W@pb(n).matrix);pb(n).matrix=W.inverted()@m;up()
