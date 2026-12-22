@@ -169,3 +169,8 @@ def bathroom(n,towel=False):
     for k,cc in enumerate(((.7,.1,.06),(.05,.25,.35))):
         c=cyl('tb',(-.46+.012*(k*2-1),.46,z+.12),.0042,.19,mat('tb%d'%k,cc,.3),(.18*(k*2-1),.12,0));
     area((0,.45,2.45),(0,-.1,.9),46,.9,(1,.90,.78),.35);area((-1.3,-.4,2.3),(0,.05,1.1),20,.6,(.72,.86,1));area((1.45,-1.6,2.0),(0,-.1,1.3),26,.5,(1,.72,.45));world((.05,.055,.06),1)
+def apply_pose(rig,P,kA,kB=None,t=0):
+    A=P[kA];B=P[kB or kA]
+    rig.location=V(A['loc']).lerp(V(B['loc']),t)
+    for n,a in A['bones'].items():
+        b=B['bones'][n];p=rig.pose.bones[n];p.rotation_mode='QUATERNION';qa=Q(a[:4]);qb=Q(b[:4]);p.rotation_quaternion=qa.slerp(qb,t) if qa.dot(qb)>=0 else qa.slerp(-qb,t);p.location=V(a[4:]).lerp(V(b[4:]),t)
