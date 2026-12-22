@@ -350,3 +350,4 @@ def points(X,col,r,name='pts',loc=(0,0,H0),m=None):
     else:o=link(bpy.data.objects.new(name,p));o.location=loc
     return o
 STOPS=np.array([[0,.01,.05,.35],[.45,.0,.30,.95],[.9,.05,.85,.90],[1.3,1.,.72,.12],[1.9,1.,.16,.03]])
+def speedcol(v):s=np.linalg.norm(v,axis=1);return np.stack([np.interp(s,STOPS[:,0],STOPS[:,k]) for k in(1,2,3)],1)
