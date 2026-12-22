@@ -13,3 +13,13 @@ film/venv/bin/pip install --target film/pylib pysplashsurf==0.15.0.0
 
 The character script also needs the MPFB extension, installed from Blender's extension platform.
 
+## study
+
+```bash
+film/venv/bin/python solver/search.py          # resumes from results/search.jsonl
+film/venv/bin/python solver/verify.py main     # also: pick, robust, res, ablate, drain
+./solver/render.sh optimal 2 90 75             # high-resolution frames
+```
+
+`search.py` appends to `results/search.jsonl`. Move the existing file away for a clean search.
+
