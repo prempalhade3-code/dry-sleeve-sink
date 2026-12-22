@@ -233,3 +233,11 @@ def fix(h):
         for n in m.node_tree.nodes if m else []:
             if n.type=='GROUP' and 'SSS strength' in n.inputs:
                 n.inputs['SSS strength'].default_value=.10;n.inputs['Roughness'].default_value=.5;n.inputs['colorMixIn'].default_value=(.55,.27,.13,1);n.inputs['colorMixInStrength'].default_value=.20;n.inputs['Pore strength'].default_value=.45;n.inputs['Clearcoat'].default_value=.06
+def water(path,name='water',m=None,z=H0):
+    d=np.load(path);v=d['v'];t=d['t'];o=bpy.data.objects.get(name);me=bpy.data.meshes.new(name);me.vertices.add(len(v));me.vertices.foreach_set('co',v.ravel());me.loops.add(t.size);me.loops.foreach_set('vertex_index',t.ravel());me.polygons.add(len(t));me.polygons.foreach_set('loop_start',np.arange(len(t))*3);me.polygons.foreach_set('use_smooth',np.ones(len(t),bool));me.update(calc_edges=True)
+    m=m or bpy.data.materials.get('water') or glassw();me.materials.append(m)
+    if o:
+        old=o.data;o.data=me;bpy.data.meshes.remove(old)
+    else:o=link(bpy.data.objects.new(name,me));o.location.z=z
+    return o
+sys.path.insert(0,R+'/film/pylib')
