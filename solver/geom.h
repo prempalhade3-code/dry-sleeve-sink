@@ -1,0 +1,11 @@
+// Parametric sink, spout, arm posture and signed-distance fields. SI units.
+// x lateral, y away from the user (y=0 is the front edge), z up (z=0 is the rim plane).
+#pragma once
+#include <cmath>
+#include <vector>
+#include <map>
+#include <string>
+#include <algorithm>
+#include <functional>
+#include <thread>
+struct V3{float x=0,y=0,z=0;};
