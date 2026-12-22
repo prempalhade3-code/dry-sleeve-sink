@@ -75,3 +75,18 @@ def reveal(m,vals,rad,ins='transparent',swap=False,edge=2.5):
     else:lk(m,x.outputs[0],o.inputs[0])
 BOX=[(-.30,-.02,-.17),(.30,-.02,-.17),(.30,.45,-.17),(-.30,.45,-.17),(-.30,-.02,.30),(.30,-.02,.30),(.30,.45,.30),(-.30,.45,.30)]
 def dombox(m):return line([[BOX[a],BOX[b]] for a,b in((0,1),(1,2),(2,3),(3,0),(4,5),(5,6),(6,7),(7,4),(0,4),(1,5),(2,6),(3,7))],.0008,m,'dom',loc=(0,0,H0))
+def s3():
+    cycles(7,bounces=6,thr=.06);bathroom('classic');m=man('classic');bpy.data.objects['wallF'].visible_camera=False;setwet(m,170,gain=5);S=Sim('classic',.0016);P,_=S.raw(170);wmesh(surf2(S,170));points(P[:,:3],speedcol(P[:,3:6]),.0010);dl=dombox(emis('dome',(.1,.6,.9),1.5));vals=[]
+    man_m={s.material.name for o in m.values() if isinstance(o,bpy.types.Object) and o.type=='MESH' for s in o.material_slots if s.material}
+    for a in list(bpy.data.materials):
+        if not a.use_nodes or a.name in('porcelain','chrome','dome') or a.users==0:continue
+        reveal(a,vals,0,'holo' if a.name in man_m else 'transparent',swap=a.name=='pcl',edge=0 if a.name in('pcl','water','hairm') or a.name in man_m else 3.)
+    w=C().world.node_tree;lp=w.nodes.new('ShaderNodeLightPath');b=w.nodes['Background'];b2=w.nodes.new('ShaderNodeBackground');b2.inputs[0].default_value=(.006,.010,.018,1);x=w.nodes.new('ShaderNodeMixShader');w.links.new(lp.outputs[0],x.inputs[0]);w.links.new(b.outputs[0],x.inputs[1]);w.links.new(b2.outputs[0],x.inputs[2]);w.links.new(x.outputs[0],w.nodes['World Output'].inputs[0]);C().cycles.transparent_max_bounces=24
+    c=cam((0,0,1),(0,1,1),35);area((.5,1.2,1.9),(0,0,1.35),9,.5,(1,.93,.85))
+    for l in[o for o in bpy.data.objects if o.type=='LIGHT' and o.data.type=='POINT']:l['e']=l.data.energy
+    def f(k):
+        R=.02+3.6*max(0,(k-14)/47)**2.1;[setattr(v.outputs[0],'default_value',R if k>10 else -1) for v in vals];dl.hide_render=k<26
+        for l in bpy.data.objects:
+            if l.type=='LIGHT' and l.data.type=='POINT':l.data.energy=l['e']*(1-sm(35,58,k))
+        a=math.radians(62-118*sm(0,64,k)*.62);rr=.86-.10*sm(0,60,k);setcam(c,(rr*math.cos(a),.17+rr*math.sin(a),1.30-.08*sm(0,60,k)),(0,.12,.965),34,(0,.17,.95),6 if k<40 else 11)
+    return f
