@@ -213,3 +213,12 @@ def hair(n=9000,col=(.028,.018,.012)):
 def attach_hair(rig,o):
     # cap is rigid with the head bone: follow the bone relative to rest
     bpy.context.view_layer.update();pb=rig.pose.bones['head'];o.matrix_world=rig.matrix_world@pb.matrix@rig.data.bones['head'].matrix_local.inverted()
+def skin():
+    for s in OB('Human').material_slots:
+        m=s.material
+        if not m:continue
+        for b in [n for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED']:
+            tc=nd(m,'ShaderNodeTexCoord');z=nd(m,'ShaderNodeTexNoise',Scale=520.,Detail=3.);lk(m,tc.outputs[3],z.inputs[0]);z2=nd(m,'ShaderNodeTexVoronoi',Scale=260.);lk(m,tc.outputs[3],z2.inputs[0]);bp=nd(m,'ShaderNodeBump',Strength=.22,Distance=.0005);ad=nd(m,'ShaderNodeMath',operation='ADD');lk(m,z.outputs[0],ad.inputs[0]);lk(m,z2.outputs[0],ad.inputs[1]);lk(m,ad.outputs[0],bp.inputs['Height']);ol=b.inputs['Normal'].links
+            if ol:lk(m,ol[0].from_socket,bp.inputs['Normal'])
+            lk(m,bp.outputs[0],b.inputs['Normal'])
+
