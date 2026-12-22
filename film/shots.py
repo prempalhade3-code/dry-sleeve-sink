@@ -14,3 +14,24 @@ def idle(M_,k,kind='wash',kB=None,t=0,head=(0,0,0),**fc):
     rotworld(r,'neck02',Q((1,0,0),head[0]*.4+.010*noise(k*.07,2)));rotworld(r,'head',Q((0,0,1),head[1])@Q((1,0,0),head[0]*.6+.012*noise(k*.06,3))@Q((0,1,0),head[2]+.010*noise(k*.05,7)))
     face(r,**fc)
     if M_.get('hair'):attach_hair(r,M_['hair'])
+# ---- S1 the droplet
+def s1():
+    cycles(8,bounces=6,thr=.06);bathroom('classic');m=man('classic');bpy.data.objects['wallF'].visible_camera=False;idle(m,0);setwet(m,extra=[])
+    fl=pickle.load(open('film/sim/flights.pkl','rb'))[45385][:,1:4];me=bpy.data.meshes.new('drop');import bmesh;bm=bmesh.new();bmesh.ops.create_icosphere(bm,subdivisions=6,radius=1);bm.to_mesh(me);bm.free();me.polygons.foreach_set('use_smooth',np.ones(len(me.polygons),bool));d=link(bpy.data.objects.new('drop',me));me.materials.append(glassw())
+    b=np.empty(len(me.vertices)*3,np.float32);me.vertices.foreach_get('co',b);b=b.reshape(-1,3).copy();c=cam((0,0,1),(0,1,1),60);area((-.35,.42,1.25),(-.14,.2,.95),1.6,.18,(1,.95,.9))
+    co=m['wash_co'];up=V((0,0,1));end=V(fl[-1]);i=np.argmin(((co-np.array(end))**2).sum(1));hit=V(co[i]);n=len(fl)
+    def pos(u):x=min(max(u,0),1)*(n-1);i=min(int(x),n-2);a=x-i;P=V(fl[i])*(1-a)+V(fl[i+1])*a;return P+(hit-end)*u**4+V((0,0,H0))
+    hitk=78
+    def f(k):
+        u=.16+.84*(k/hitk)**.95;p=pos(u);tq=k*DT/11.;R=.0021;w=math.sqrt(8*.072/(1000*R**3));amp=.17*math.exp(-k*.006)*math.cos(w*tq*1.0)+.05*math.sin(w*1.94*tq);ax=V((.3,.5,.8)).normalized();ct=b@np.array(ax);rr=R*(1+amp*.5*(3*ct**2-1)+.03*np.sin(3.3*w*tq)*.5*(5*ct**3-3*ct));vel=(pos(min(u+.02,1))-pos(u-.02)).normalized()
+        me.vertices.foreach_set('co',(b*rr[:,None]).astype(np.float32).ravel());me.update();d.location=p;d.hide_render=k>=hitk
+        s=sm(0,hitk,k);side=V((-.20,.95,.16)).normalized();off=(side*(.030+.036*s)-vel*(.012+.012*s)+V((0,0,.006))) ;cp=p+off
+        if k>=hitk:
+            g=(k-hitk+1);p=hit+V((0,0,H0));cp=p+side*(.066+.03*sm(hitk,93,k))-(pos(1)-pos(.96)).normalized()*.024+V((0,0,.006));setwet(m,extra=[hit]*1,gain=14*min(1,g/7),sig=.0040+.0075*(1-math.exp(-g/6)))
+            # crown of secondary droplets
+            r_=random.Random(5);X=[];nr=(p-V((p.x*.9,p.y-.05,p.z-.02))).normalized()
+            for q in range(46):
+                v=(side*r_.uniform(.2,.9)+V((r_.uniform(-1,1),r_.uniform(-1,1),r_.uniform(-.6,1)))*.75)*.42;tt=g/24/9;X.append(p+v*tt-V((0,0,4.9*tt*tt))-V((0,0,H0)))
+            Rr=np.array([r_.uniform(.00012,.0006) for _ in X]);wmesh(blobs(X,Rr*max(0,1-g/34)),'crown')
+        tg=p+vel*.0015*(1-s);setcam(c,cp,tg,46,p,20,roll=.10*(1-s),k=k,shake=.0006);ANCH['drop']=tuple(p);ANCH['cuff']=tuple(hit+V((0,0,H0)))
+    return f
