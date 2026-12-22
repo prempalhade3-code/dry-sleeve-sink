@@ -17,3 +17,7 @@ Weakly compressible smoothed-particle hydrodynamics with density diffusion (delt
 
 The cohesion scale was calibrated against the period of an oscillating droplet. See [validation](validation.md).
 
+## the user
+
+`solvePose` in [solver/geom.h](../solver/geom.h) places a shoulder, elbow and wrist for a given body height and solves the posture that puts both hands under the stream while clearing the rim. Cuffs start 80 mm above the wrist crease. A design that a user cannot reach into is rejected.
+
