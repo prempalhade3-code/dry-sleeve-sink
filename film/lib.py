@@ -138,3 +138,34 @@ def marble(n,base=(.82,.80,.77),vein=(.32,.30,.29),sc=2.2):
     m=mat(n,base,.13,Coat_Weight=.3);g=nd(m,'ShaderNodeNewGeometry');z=nd(m,'ShaderNodeTexNoise',Scale=sc,Detail=9.,Roughness=.62,Distortion=1.4);lk(m,g.outputs[0],z.inputs[0]);r=nd(m,'ShaderNodeValToRGB');e=r.color_ramp;e.elements[0].position=.46;e.elements[0].color=(*base,1);e.elements[1].position=.54;e.elements[1].color=(*base,1);q=e.elements.new(.5);q.color=(*vein,1);lk(m,z.outputs[0],r.inputs[0]);z2=nd(m,'ShaderNodeTexNoise',Scale=sc*.6,Detail=3.);lk(m,g.outputs[0],z2.inputs[0]);mx=nd(m,'ShaderNodeMix',data_type='RGBA');mx.inputs[6].default_value=(*base,1);lk(m,z2.outputs[0],mx.inputs[0]);lk(m,r.outputs[0],mx.inputs[7]);lk(m,mx.outputs[2],bs(m).inputs['Base Color']);return m
 def wood(n,c1=(.055,.030,.016),c2=(.16,.085,.042)):
     m=mat(n,c1,.38);g=nd(m,'ShaderNodeNewGeometry');mp=nd(m,'ShaderNodeMapping');mp.inputs[3].default_value=(14,14,1.1);lk(m,g.outputs[0],mp.inputs[0]);z=nd(m,'ShaderNodeTexNoise',Scale=2.4,Detail=8.,Distortion=.6);lk(m,mp.outputs[0],z.inputs[0]);r=nd(m,'ShaderNodeValToRGB');r.color_ramp.elements[0].color=(*c1,1);r.color_ramp.elements[1].color=(*c2,1);r.color_ramp.elements[0].position=.35;r.color_ramp.elements[1].position=.68;lk(m,z.outputs[0],r.inputs[0]);lk(m,r.outputs[0],bs(m).inputs['Base Color']);return m
+def bathroom(n,towel=False):
+    g=GEO[n];a=g['a']+g['m'];yb=2*(g['b']+g['m']);z=H0-.0185
+    porcelain();chrome();mb=marble('marble');wd=wood('oak');br=mat('brass',(.80,.56,.26),.18,1);wl=tiles('tileg',(.018,.095,.075),(.03,.15,.115));wy=tiles('tilegy',(.018,.095,.075),(.03,.15,.115),axis='YZ')
+    pl=mat('plaster',(.62,.52,.42),.9);nz=nd(pl,'ShaderNodeTexNoise',Scale=14.,Detail=8.);bp=nd(pl,'ShaderNodeBump',Strength=.25,Distance=.01);lk(pl,nz.outputs[0],bp.inputs['Height']);lk(pl,bp.outputs[0],bs(pl).inputs['Normal'])
+    fl=marble('floor',(.30,.29,.28),(.6,.58,.55),1.4);dk=mat('dark',(.03,.03,.03),.4);wh=mat('white',(.8,.78,.74),.5)
+    sink(n,H0)
+    # counter ring
+    xi,y0,y1=a-.03,.03,yb-.03;X,YF,YB=.95,-.004,.60;import bmesh;bm=bmesh.new()
+    o=[bm.verts.new(p) for p in((-X,YF,z),(X,YF,z),(X,YB,z),(-X,YB,z))];i=[bm.verts.new(p) for p in((-xi,y0,z),(xi,y0,z),(xi,y1,z),(-xi,y1,z))]
+    for k in range(4):bm.faces.new((o[k],o[(k+1)%4],i[(k+1)%4],i[k]))
+    me=bpy.data.meshes.new('ct');bm.to_mesh(me);ct=link(bpy.data.objects.new('counter',me));me.materials.append(mb);s=ct.modifiers.new('s','SOLIDIFY');s.thickness=.034;s.offset=-1;b=ct.modifiers.new('b','BEVEL');b.width=.003;b.segments=3
+    for k in range(4):
+        x0=-.93+k*.465;boxm('door',(x0+.003,.018,.12),(x0+.462,.036,z-.05),wd,.003);cyl('knob',(x0+(.40 if k%2==0 else .065),.008,z-.12),.011,.022,br,(math.pi/2,0,0))
+    boxm('carc',(-.93,.04,.1),(-.29,.6,z-.04),wd,0);boxm('carc',(.29,.04,.1),(.93,.6,z-.04),wd,0)
+    boxm('floor',(-3,-3.2,-.05),(3,.7,0),fl,0);boxm('ceil',(-3,-3.2,2.7),(3,.7,2.75),wh,0)
+    for nme,lo,hi,m in(('wallF',(-3,.62,0),(3,.7,2.7),wl),('wallB',(-3,-2.45,0),(3,-2.35,1.32),wl),('wallB2',(-3,-2.47,1.32),(3,-2.37,2.7),pl),('wallL',(-1.75,-3,0),(-1.7,.7,1.32),wy),('wallL2',(-1.77,-3,1.32),(-1.72,.7,2.7),pl),('wallR',(1.7,-3,0),(1.75,.7,1.32),wy),('wallR2',(1.72,-3,1.32),(1.77,.7,2.7),pl)):boxm(nme,lo,hi,m,0)
+    boxm('rail',(-3,-2.36,1.31),(3,-2.33,1.345),br,.004);boxm('railL',(-1.71,-3,1.31),(-1.68,.7,1.345),br,.004);boxm('railR',(1.68,-3,1.31),(1.71,.7,1.345),br,.004)
+    # sconces, picture, shelf props
+    gl=emis('glow',(1,.66,.34),14)
+    for x in(-1.05,1.05):
+        cyl('sc',(x,-2.28,1.86),.05,.22,gl,bev=.02);cyl('sb',(x,-2.31,1.70),.03,.06,br);l=bpy.data.lights.new('p','POINT');l.energy=26;l.color=(1,.70,.42);l.shadow_soft_size=.06;q=link(bpy.data.objects.new('p',l));q.location=(x,-2.12,1.86)
+    boxm('frame',(-.33,-2.37,1.52),(.33,-2.34,2.32),br,.006);boxm('art',(-.30,-2.345,1.55),(.30,-2.335,2.29),mat('paper',(.75,.70,.60),.7),0)
+    for k,(x,zz,r,c) in enumerate(((-.05,2.02,.13,(.55,.10,.05)),(.08,1.80,.10,(.03,.16,.16)))):cyl('blob',(x,-2.333+k*.001,zz),r,.004,mat('ink%d'%k,c,.7),(math.pi/2,0,0),bev=0)
+    # towel ring, deliberately empty
+    torus('ring',(-.62,-2.27,1.13),.085,.0055,br,(math.pi/2,0,0));cyl('rm',(-.62,-2.31,1.215),.018,.09,br,(math.pi/2,0,0))
+    # soap, cup, plant on the counter
+    so=mat('soap',(.35,.16,.05),.05,Transmission_Weight=.75,IOR=1.4);cyl('bottle',(.42,.44,z+.07),.034,.14,so,bev=.012);cyl('neck',(.42,.44,z+.155),.012,.03,dk);cyl('pump',(.42,.44,z+.185),.004,.04,br);boxm('noz',(.375,.434,z+.198),(.43,.446,z+.208),br,.003)
+    cyl('cup',(-.46,.46,z+.05),.036,.10,mat('cer',(.72,.60,.50),.35),r2=.040);
+    for k,cc in enumerate(((.7,.1,.06),(.05,.25,.35))):
+        c=cyl('tb',(-.46+.012*(k*2-1),.46,z+.12),.0042,.19,mat('tb%d'%k,cc,.3),(.18*(k*2-1),.12,0));
+    area((0,.45,2.45),(0,-.1,.9),46,.9,(1,.90,.78),.35);area((-1.3,-.4,2.3),(0,.05,1.1),20,.6,(.72,.86,1));area((1.45,-1.6,2.0),(0,-.1,1.3),26,.5,(1,.72,.45));world((.05,.055,.06),1)
