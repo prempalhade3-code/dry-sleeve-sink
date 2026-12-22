@@ -1,0 +1,20 @@
+# geometry
+
+Lengths are measured from the front edge of the basin (y) and from the rim plane (z).
+
+| dimension | classic | optimised | effect |
+|---|---:|---:|---|
+| outlet height above rim | 110 mm | 138 mm | keeps hands above the rim, away from the floor |
+| stream position from front edge | 190 mm | 163 mm | leaves more bowl beyond the hands |
+| stream angle | 10 deg toward user | 16 deg away from user | sends water toward the rear wall |
+| outlet bore | 12 mm | 14 mm | 0.65 m/s instead of 0.88 m/s at 6 L/min |
+| bowl depth | 150 mm | 187 mm | splash has further to climb |
+| bowl length, front to back | 340 mm | 410 mm | thrown water lands inside |
+| wall exponents (q, p) | 3.0, 2.0 | 4.80, 4.55 | steeper walls, flatter floor |
+| plan exponent | 2.3 | 3.0 | fuller corners |
+| drain offset | centred | 37 mm to rear | sits below the water leaving the fingertips |
+| inward lip | none | 10 mm | effect within run-to-run noise |
+| front dip | none | 5 mm | effect within run-to-run noise |
+
+Rim height is 850 mm for all sinks except the raised vessel (940 mm), so the gain does not come from lowering the basin.
+
