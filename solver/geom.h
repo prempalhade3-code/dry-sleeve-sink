@@ -10,3 +10,4 @@
 #include <thread>
 struct V3{float x=0,y=0,z=0;};
 inline V3 operator+(V3 a,V3 b){return{a.x+b.x,a.y+b.y,a.z+b.z};}
+inline V3 operator-(V3 a,V3 b){return{a.x-b.x,a.y-b.y,a.z-b.z};}
