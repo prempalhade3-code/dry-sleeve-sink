@@ -90,3 +90,17 @@ def s3():
             if l.type=='LIGHT' and l.data.type=='POINT':l.data.energy=l['e']*(1-sm(35,58,k))
         a=math.radians(62-118*sm(0,64,k)*.62);rr=.86-.10*sm(0,60,k);setcam(c,(rr*math.cos(a),.17+rr*math.sin(a),1.30-.08*sm(0,60,k)),(0,.12,.965),34,(0,.17,.95),6 if k<40 else 11)
     return f
+# ---- S4 the culprit
+def s4():
+    cycles(8,bounces=4,thr=.06);stage(.45);porcelain();chrome();halfsink('film/sim/classic');m=man('classic',hairn=0);holoman(m);S=Sim('classic',.0016);dombox(emis('dome',(.1,.5,.8),.7));area((1.2,.9,2.0),(0,.2,.8),30,.7,(.85,.93,1));area((.6,-1.2,1.4),(0,.2,.8),14,.5,(.4,.7,1));area((-.8,1.4,1.2),(0,.2,.85),14,.4,(1,.75,.5))
+    T=[np.array(t,float) for t in np.load('film/sim/classic.tracks.npy',allow_pickle=True)];sel=[t for t in T if t[-1,0]>110 and t[-1,3]>.05 and t[:,1].max()<.05];rnd.shuffle(sel);sel=sel[:95];rm=emis('trk',(1,.055,.012),1.5);c=cam((0,0,1),(0,1,1),35)
+    F,fate=S.o,S.fate;red=np.zeros(len(fate),bool);red[(fate==2)|(fate==3)]=True
+    def f(k):
+        fr=100+k*1.18;P,ID=S.raw(int(fr));X=P[:,:3]+P[:,3:6]*((fr%1)/96);col=speedcol(P[:,3:6]);t=sm(62,80,k);r_=red[ID];keep=(X[:,0]<.04)|r_;col=col*(1-.80*t*(~r_))[:,None];col[r_]=col[r_]*(1-t)+np.array([1,.055,.012])*t*1.4
+        rad=np.where(r_,.0010+.0016*t,.0010);points(X[keep],col[keep],rad[keep]);kill('trk')
+        L=[[tuple(p[1:4]) for p in q[(q[:,0]<=fr)&(q[:,0]>fr-34)]] for q in sel] if t>0 else [];L=[l for l in L if len(l)>1]
+        if L:line(L,.00055*t,rm,'trk',loc=(0,0,H0))
+        setwet(m,fr if t>0 else 0,gain=7)
+        u=k/148;a=math.radians(4+26*sm(0,1,u));rr=1.02-.16*sm(0,1,u);setcam(c,(rr*math.cos(a),.17+rr*math.sin(a)*1.0,1.02+.10*u),(0,.155,.925+.02*u),42,shake=.002,k=k)
+        ANCH.update(rimF=(0,.045,H0),rimB=(0,.385,H0),bot=(0,.215,H0-.15),out=(0,.19,H0+.11),cuffL=(-.09,.06,H0+.15),hand=(0,.18,H0-.01),wall=(0,.375,H0-.05))
+    return f
