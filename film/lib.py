@@ -318,3 +318,7 @@ def surf2(S,f,sub=0.,keep=None):
     if len(out)==1:return out[0]
     return np.concatenate([out[0][0],out[1][0]]),np.concatenate([out[0][1],out[1][1]+len(out[0][0])])
 _AR={}
+def armd(n,X):
+    if n not in _AR:
+        d=open(f'film/sim/{n}.arm','rb').read();N=np.frombuffer(d,np.int32,3);b=np.frombuffer(d,np.float32,4,12);_AR[n]=(N,b,np.frombuffer(d,np.float32,int(np.prod(N)),28).reshape(N[::-1]))
+    N,b,F=_AR[n];i=np.round((X-b[:3])/b[3]).astype(int);ok=((i>=0)&(i<N)).all(1);o=np.full(len(X),.05,np.float32);j=i[ok];o[ok]=F[j[:,2],j[:,1],j[:,0]];return o
