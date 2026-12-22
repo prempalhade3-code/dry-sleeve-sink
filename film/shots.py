@@ -140,3 +140,18 @@ def s5b():
         z=max(1,1+1.8*(1-min(t,1))**2);q=c.rotation_quaternion;em.rotation_mode='QUATERNION';em.rotation_quaternion=q@Q((0,0,1),.13+.02*sh*math.sin(k*5));em.location=c.location+q@V((0,-.085,-.72));em.scale=(z*.62,)*3
         ANCH.update(stream=(0,.19,H0+.02),hands=(0,.27,H0-.03))
     return f
+# ---- S6 the answer
+def s6():
+    cycles(8,bounces=5,thr=.06);stage(.42,.45);bs(bpy.data.materials['stagef']).inputs['Specular IOR Level'].default_value=0;porcelain();chrome();area((1.2,.9,2.0),(0,.2,.8),34,.7,(.9,.95,1));area((.7,-1.1,1.4),(0,.2,.8),18,.5,(.35,.65,1));area((-.8,1.4,1.2),(0,.2,.85),18,.4,(1,.75,.5));c=cam((0,0,1),(0,1,1),35);S=Sim('optimal',.0016);m=man('optimal',hairn=0);holoman(m);st={'i':-1};fm=emis('flowl',(.1,.8,1),1.2)
+    mans=[o for o in m.values() if isinstance(o,bpy.types.Object) and o.type=='MESH' and not o.hide_render]
+    def f(k):
+        i=int(round(47*sm(6,46,k)))
+        if i!=st['i']:halfsink(f'film/sim/morph/{i}' if i<47 else 'film/sim/optimal');st['i']=i
+        t=sm(6,46,k);mt=[a+(b-a)*t for a,b in zip((.17,.15,.045+.17,-10),(.205,.187,.25,16))];ANCH.update(rimF=(0,.045,H0),rimB=(0,.045+2*mt[0],H0),botz=(0,mt[2]+.18*.205*t,H0-mt[1]),outl=(0,.19+(.163-.19)*t,H0+.11+(.138-.11)*t),ang=mt[3],D=mt[1]*1000,B=2*mt[0]*1000)
+        w=k>=96
+        for o in mans:o.hide_render=not w or 'NOMAN' in os.environ
+        if w:
+            fr=(k-96)*4.08+8;P,ID=S.raw(int(fr));X=P[:,:3]+P[:,3:6]*((fr%1)/96);kp=X[:,0]<.05;points(X[kp],speedcol(P[kp,3:6]),.00105);setwet(m,fr,gain=7)
+        else:points(np.array([[9,9,9]]),np.array([[0,0,0]]),.001)
+        u=k/162;a=math.radians(-34+38*sm(0,60,k)+22*sm(88,162,k));rr=.98-.06*sm(0,60,k)+.02*sm(90,162,k);setcam(c,(rr*math.cos(a),.22+rr*math.sin(a),1.12-.10*sm(0,60,k)+.10*sm(90,162,k)),(0,.225,.86+.05*sm(90,120,k)),36,shake=.0015,k=k)
+    return f
