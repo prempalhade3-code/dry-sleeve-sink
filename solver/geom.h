@@ -60,3 +60,4 @@ struct Sink{
 };
 
 struct Arm{V3 S,E,W,H,u,hu,l,w;float side,zoff;};   // shoulder, elbow, wrist, hand centre
+struct Pose{Arm arm[2];float pitch,gap,lean;bool ok;};
