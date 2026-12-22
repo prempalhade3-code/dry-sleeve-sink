@@ -120,3 +120,10 @@ for i,m in enumerate((74,78,81,86,90)):put('wet',F(972)+i*.09,bell(m,1.6),.30)
 t=T(.34);u=t/.34;scr=filt(rng.normal(0,1,len(t)),[500,3500],'band')*(np.abs(np.sin(2*np.pi*(3.2*u+1.5*u*u)))**.7)+np.sin(2*np.pi*np.cumsum(700-560*u)/SR)*.35;put('fx',F(1018)-.10,scr*env(len(t),.004,.05),.8)
 for tt,f in((43.05-.35,880),(44.45,700)):put('fx',tt,drip(f),.42);put('wet',tt,drip(f),.45)
 for i,m in enumerate((57,56,55,50)):put('mus',44.02+i*.16,pluck(m,.5 if i<3 else .9),.50 if i<3 else .75);put('wet',44.02+i*.16,pluck(m,.5),.12)
+# ---- voice
+L=json.load(open('film/script.json'));duck=np.ones(N+SR*4)
+for i,l in enumerate(L):
+    a,sr=sf.read(f'film/vo/{i:02d}.wav');a=resample_poly(a,2,1);a=filt(a,75,'high');a=a+.22*filt(a,2800,'high')+.18*filt(a,[110,240],'band');a=np.tanh(a/np.abs(a).max()*1.5)/np.tanh(1.5);put('vo',l['at'],np.stack([a,a],1),.62)
+    s=int(l['at']*SR);e=s+len(a);duck[max(0,s-2400):e+4000]=.55
+k=np.hanning(9601);duck=fftconvolve(duck,k/k.sum(),'same')
+ir=rng.normal(0,1,(int(2.6*SR),2))*np.exp(-np.arange(int(2.6*SR))/SR*2.7)[:,None];ir=filt(filt(ir,6500),200,'high');ir[:int(.018*SR)]=0;ir/=np.sqrt((ir**2).sum(0))
