@@ -18,3 +18,13 @@ Lengths are measured from the front edge of the basin (y) and from the rim plane
 
 Rim height is 850 mm for all sinks except the raised vessel (940 mm), so the gain does not come from lowering the basin.
 
+## surface equation
+
+At depth fraction `t` and normalised plan radius `s`:
+
+```
+s^q + t^p = 1
+```
+
+The plan radius uses a superellipse with exponent `n`. Slope and curvature are continuous from wall to floor.
+
