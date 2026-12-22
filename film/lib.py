@@ -366,3 +366,11 @@ def holo(col=(.10,.55,.9),s=.9,wet=False,base=.035):
     if wet:
         a=attr(m,'wet');mc=nd(m,'ShaderNodeMix',data_type='RGBA');mc.inputs[6].default_value=(*col,1);mc.inputs[7].default_value=(1,.10,.03,1);lk(m,a.outputs[2],mc.inputs[0]);lk(m,mc.outputs[2],e.inputs[0]);mx=nd(m,'ShaderNodeMath',operation='MAXIMUM');ml=nd(m,'ShaderNodeMath',operation='MULTIPLY');ml.inputs[1].default_value=.8;lk(m,a.outputs[2],ml.inputs[0]);lk(m,ml.outputs[0],mx.inputs[0]);lk(m,fac,mx.inputs[1]);fac=mx.outputs[0]
     lk(m,fac,x.inputs[0]);lk(m,tr.outputs[0],x.inputs[1]);lk(m,e.outputs[0],x.inputs[2]);o=t.nodes.new('ShaderNodeOutputMaterial');lk(m,x.outputs[0],o.inputs[0]);return m
+def holoman(M_,**k):
+    a=holo(wet=True,**k);b=holo(**k)
+    for n,o in M_.items():
+        if isinstance(o,bpy.types.Object) and o.type=='MESH':
+            if n in('Human','male_elegantsuit01','shoes03','suit','body'):
+                for s in o.material_slots:s.material=a if n in('male_elegantsuit01','suit') else b
+            else:o.hide_render=True
+    if M_.get('hair'):M_['hair'].hide_render=True
