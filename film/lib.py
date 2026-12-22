@@ -241,3 +241,18 @@ def water(path,name='water',m=None,z=H0):
     else:o=link(bpy.data.objects.new(name,me));o.location.z=z
     return o
 sys.path.insert(0,R+'/film/pylib')
+class Sim:
+    def __init__(s,n,dx):
+        fp=f'film/sim/{n}.fr';s.d=np.memmap(fp,np.int32,'r',shape=(os.path.getsize(fp)//4,));s.o=[];i=0;s.dx=dx;s.fate=None;s.n=n
+        while i<len(s.d):
+            k=int(s.d[i])
+            if k<0:s.fate=np.fromfile(fp,np.uint8,offset=(i+2)*4)[:int(s.d[i+1])];break
+            s.o.append((i+1,k));i+=1+8*k
+    def raw(s,f):a,k=s.o[min(max(int(f),0),len(s.o)-1)];r=np.array(s.d[a:a+8*k]).reshape(k,8);return r.view(np.float32)[:,:7],r[:,7]
+    def surf(s,f,rr=1.45,sub=0.):
+        # sub-frame time: advect by velocity so slow motion is smooth
+        import pysplashsurf as ps
+        P,_=s.raw(f);X=P[:,:3]+P[:,3:6]*(sub/96.);X=X.astype(np.float32)
+        if len(X)<30:return None
+        o=ps.reconstruction_pipeline(X,particle_radius=s.dx/2*rr,smoothing_length=2.0,cube_size=.66,iso_surface_threshold=.6,mesh_smoothing_iters=16,mesh_smoothing_weights=True,mesh_cleanup=True,decimate_barnacles=True)
+        m=o[0] if isinstance(o,tuple) else o;q=m.mesh;return np.asarray(q.vertices,np.float32),np.asarray(q.triangles,np.int32)
