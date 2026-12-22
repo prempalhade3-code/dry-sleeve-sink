@@ -35,3 +35,7 @@ def s1():
             Rr=np.array([r_.uniform(.00012,.0006) for _ in X]);wmesh(blobs(X,Rr*max(0,1-g/34)),'crown')
         tg=p+vel*.0015*(1-s);setcam(c,cp,tg,46,p,20,roll=.10*(1-s),k=k,shake=.0006);ANCH['drop']=tuple(p);ANCH['cuff']=tuple(hit+V((0,0,H0)))
     return f
+def blobs(X,Rr):
+    import bmesh
+    if not hasattr(blobs,'b'):bm=bmesh.new();bmesh.ops.create_icosphere(bm,subdivisions=2,radius=1);blobs.b=(np.array([tuple(v.co) for v in bm.verts],np.float32),np.array([[v.index for v in f.verts] for f in bm.faces],np.int32))
+    v,t=blobs.b;X=np.array([tuple(q) for q in X],np.float32);return ((X[:,None]+v[None]*np.asarray(Rr,np.float32)[:,None,None]).reshape(-1,3),(t[None]+(np.arange(len(X))*len(v))[:,None,None]).reshape(-1,3).astype(np.int32))
