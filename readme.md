@@ -21,3 +21,18 @@ Mean water per 20-second wash at 6 L/min, over five user heights from 1.50 to 1.
 - 330 designs were tried. 322 could be reached by all three simulated users and were scored.
 - Part of the gain comes from a bigger bowl. Held to the classic basin's depth and length, the new shape cuts sleeve water by 37%.
 
+## film
+
+| file | description |
+|---|---|
+| [video/dry-sleeve-sink.mp4](video/dry-sleeve-sink.mp4) | master, 1920x1080, 24 fps, 45 s, H.264, 96 MB |
+| [video/preview-720p.mp4](video/preview-720p.mp4) | 8 MB preview that plays on GitHub |
+| [video/stills](video/stills) | one still per shot |
+
+| | |
+|---|---|
+| ![geometry morph](video/stills/07-geometry.jpg) | ![side by side](video/stills/09-side-by-side.jpg) |
+| ![search field](video/stills/05-search.jpg) | ![result](video/stills/10-result.jpg) |
+
+All 1,080 frames are path traced in Blender Cycles. Water positions come from the solver. Text, dimensions and callouts are projected through each frame's camera matrix, so they stay locked to the geometry.
+
