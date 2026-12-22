@@ -22,3 +22,20 @@ character  arm sdf    1.6 mm sph   impacts    cycles      labels, sound, encode
 | score | [score.py](../film/score.py) | `mix.wav`, synthesised music and effects |
 | master | [compose.sh](../film/compose.sh) | final mp4 |
 
+## shots
+
+| frames | function | content |
+|---|---|---|
+| 0-91 | `s1` | one droplet on its simulated path, 11x slow motion |
+| 92-177 | `s2a` | washing at the classic basin |
+| 178-249 | `s2b` | wet cuffs |
+| 250-311 | `s3` | the room dissolves into the solver domain |
+| 312-459 | `s4` | section cut, sleeve-bound paths in red |
+| 460-531 | `s5a` | every design of the search, coloured by score |
+| 532-663 | `s5b` | the rejected design |
+| 664-825 | `s6` | classic to optimised morph, then the flow |
+| 826-891 | `s7a` | both basins side by side |
+| 892-969 | `s7b` | measuring cylinders, 22.7 and 8.1 mL |
+| 970-1017 | `s8a` | the optimised basin in use |
+| 1018-1079 | `s8b` | the empty towel ring |
+
