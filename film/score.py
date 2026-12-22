@@ -31,3 +31,5 @@ def choir(ms,d,a=.25,r=1.):
     y=sum(filt(o,[f*.88,f*1.12],'band')*g for f,g in((700,1.),(1150,.7),(2700,.28)));return (y+.12*filt(o,500))*env(len(t),a,r)[:,None]*.16
 def kick(g=1):t=T(.38);return np.tanh(np.sin(2*np.pi*(46*t+34*(1-np.exp(-t*32))/ 9))*np.exp(-t*9)*1.6)*g
 def hat(d=.05):x=rng.normal(0,1,int(.16*SR));return filt(x,7500,'high')*np.exp(-T(.16)/d*1.3)*.35
+def clap():
+    x=rng.normal(0,1,int(.3*SR));t=T(.3);return filt(x,[900,4200],'band')*(np.exp(-t*19)+.6*np.exp(-((t-.012)/.003)**2))*.7
