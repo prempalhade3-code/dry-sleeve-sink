@@ -42,3 +42,8 @@ def whoosh(d,up=True,lo=250,hi=6000):
     return y*((u**1.6) if up else np.sin(np.pi*u)**.7)[:,None]*1.2
 def drip(f=900,g=1):t=T(.16);return np.sin(2*np.pi*(f*t+f*3.2*t*t*2.2))*np.exp(-t*34)*g+np.r_[filt(rng.normal(0,1,240),4000)*.3*np.linspace(1,0,240),np.zeros(len(t)-240)]
 def splat():t=T(.5);x=rng.normal(0,1,len(t));return filt(x,1500)*np.exp(-t*24)*1.5+filt(x,[300,900],'band')*np.exp(-t*11)+np.sin(2*np.pi*(95*t-60*t*t))*np.exp(-t*15)*1.1
+def stream(d,a=.2,r=.3,g=1):
+    n=int(d*SR);x=rng.normal(0,1,(n,2));y=filt(x,[500,5200],'band')*.5;m=1+.35*filt(rng.normal(0,1,n),9)*22;y*=np.clip(m,.4,1.8)[:,None]
+    for _ in range(int(d*26)):
+        q=drip(rng.uniform(500,1700),rng.uniform(.05,.28));i=rng.integers(0,max(1,n-len(q)));p=rng.uniform(.2,.8);y[i:i+len(q)]+=np.stack([q*p,q*(1-p)],1)
+    return y*env(n,a,r)[:,None]*g
