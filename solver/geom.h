@@ -87,3 +87,4 @@ inline Pose solvePose(const Sink&s,float stature,float shift=0,float gap0=.085f)
     V3 hb=P.arm[1].H;if(s.F(hb-V3{0,0,.045f})>0)P.ok=false;   // knuckles clear the bowl
     if(P.ok)return P;best=P;best.ok=false;}
   return best;}
+inline float capsule(V3 v,V3 a,V3 b,float r0,float r1){V3 ab=b-a;float h=clampf(dot(v-a,ab)/dot(ab,ab),0,1);return len(v-(a+ab*h))-(r0+(r1-r0)*h);}
