@@ -211,3 +211,12 @@ def s8b():
         idle(m,k,'raise',head=(-.13*t*(1-h)+.02*h,-.42*t*(1-h)-.22*h,.04*h),smile=1.6*(1-sm(8,18,k)),frown=1.5*sm(12,24,k),brow=1.*sm(36,44,k),blink=min(1,bl),eyes=ey);wmesh(drips(m,k+7,5,14))
         setcam(c,cl,mix((.10,.05,1.355),(.13,.08,1.335),k/62),28,mix((0,-.03,1.45),ring,sm(8,18,k)*(1-sm(32,42,k))),2.2,shake=.002,k=k);ANCH['ring']=tuple(ring)
     return f
+SH=[(0,92,s1),(92,178,s2a),(178,250,s2b),(250,312,s3),(312,460,s4),(460,532,s5a),(532,664,s5b),(664,826,s6),(826,892,s7a),(892,970,s7b),(970,1018,s8a),(1018,1080,s8b)]
+if __name__=='__main__':
+    for a,b,fn in SH:
+        fr=[i for i in range(max(a,F0),min(b,F1)) if (i-F0)%ST==0 and not os.path.exists(f'{OUT}/{i:04d}.png')]
+        if not fr:continue
+        bpy.ops.wm.read_factory_settings(use_empty=True);lib._BV.clear();ANCH.clear();t0=time.time();f=fn();C().render.resolution_percentage=PC;C().cycles.use_light_tree=False;print('OUT',fn.__name__,'setup',round(time.time()-t0,1),flush=True)
+        for i in fr:
+            t1=time.time();f(i-a);bpy.context.view_layer.update();c=C().camera;dg=bpy.context.evaluated_depsgraph_get();Mx=c.calc_matrix_camera(dg,x=1920,y=1080)@c.matrix_world.inverted();json.dump(dict(M=[list(r) for r in Mx],A={k:(list(v) if hasattr(v,'__len__') else float(v)) for k,v in ANCH.items()}),open(f'film/cam/{i:04d}.json','w'))
+            C().cycles.seed=i;C().render.filepath=f'{R}/{OUT}/tmp_{F0}.png';bpy.ops.render.render(write_still=True);os.replace(f'{OUT}/tmp_{F0}.png',f'{OUT}/{i:04d}.png');print('OUT',i,round(time.time()-t1,1),flush=True)
