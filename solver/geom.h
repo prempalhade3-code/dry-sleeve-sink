@@ -58,3 +58,5 @@ struct Sink{
     V3 bs=bez(0);float rr=hypotf(v.x-bs.x,v.y-bs.y)-.024f;float fl=smax(rr,fabsf(v.z-.004f)-.004f,.003f);
     return smin(s,fl,.008f);}
 };
+
+struct Arm{V3 S,E,W,H,u,hu,l,w;float side,zoff;};   // shoulder, elbow, wrist, hand centre
