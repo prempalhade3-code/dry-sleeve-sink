@@ -35,3 +35,8 @@ def clap():
     x=rng.normal(0,1,int(.3*SR));t=T(.3);return filt(x,[900,4200],'band')*(np.exp(-t*19)+.6*np.exp(-((t-.012)/.003)**2))*.7
 def sub(m,d):t=T(d);f=hz(m);return np.tanh(1.5*(np.sin(2*np.pi*f*t)+.25*np.sin(4*np.pi*f*t)))*env(len(t),.008,.06)*.5
 def boom(d=2.2):t=T(d);return np.tanh(2*np.sin(2*np.pi*(34*t+26*(1-np.exp(-t*7))/7*1.6))*np.exp(-t*2.1))+filt(rng.normal(0,1,len(t)),900)*np.exp(-t*14)*.8
+def whoosh(d,up=True,lo=250,hi=6000):
+    n=int(d*SR);x=rng.normal(0,1,(n,2));u=np.linspace(0,1,n);y=np.zeros_like(x);K=12
+    for k in range(K):
+        f=lo*(hi/lo)**(k/(K-1));c=(k/(K-1)) if up else 1-k/(K-1);y+=filt(x,[f*.8,min(f*1.25,20000)],'band')*np.exp(-((u-c)/.13)**2)[:,None]
+    return y*((u**1.6) if up else np.sin(np.pi*u)**.7)[:,None]*1.2
