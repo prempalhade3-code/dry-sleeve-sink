@@ -1,0 +1,3 @@
+import bpy,os,sys,json,math,numpy as np,random
+from mathutils import Vector as V,Matrix as M,Quaternion as Q,Euler
+R=os.path.abspath('.');GEO=json.load(open('film/geo.json'));H0=.85
