@@ -356,3 +356,7 @@ def line(P,r,m,name='ln',cyc=False,loc=(0,0,0)):
     for p in P if isinstance(P[0][0],(list,tuple,np.ndarray,V)) else [P]:
         s=c.splines.new('POLY');s.points.add(len(p)-1);s.points.foreach_set('co',np.c_[np.array([tuple(q) for q in p]),np.ones(len(p))].astype(np.float32).ravel());s.use_cyclic_u=cyc
     c.materials.append(m);o=link(bpy.data.objects.new(name,c));o.location=loc;return o
+def kill(prefix):
+    for o in [o for o in bpy.data.objects if o.name.startswith(prefix)]:
+        d=o.data;t=o.type;bpy.data.objects.remove(o)
+        if d and d.users==0:{'MESH':bpy.data.meshes,'CURVE':bpy.data.curves,'POINTCLOUD':bpy.data.pointclouds,'FONT':bpy.data.curves}.get(t,bpy.data.meshes).remove(d)
