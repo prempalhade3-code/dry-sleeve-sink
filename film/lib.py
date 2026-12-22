@@ -396,3 +396,5 @@ def halfsink(path,name='half',z=H0,m=None,spout=True,x0=0.):
     if spout:s=fmesh(path+'.spout',name+'s',bpy.data.materials.get('chrome') or chrome());s.location.z=z
     return o
 FONT='/Applications/Blender.app/Contents/Resources/5.3/datafiles/fonts/Inter.woff2'
+def text(t,size,m,ext=.01,bev=.001,name='txt'):
+    c=bpy.data.curves.new(name,'FONT');c.body=t;c.size=size;c.extrude=ext;c.bevel_depth=bev;c.align_x='CENTER';c.align_y='CENTER';c.font=bpy.data.fonts.load(FONT,check_existing=True);c.materials.append(m);return link(bpy.data.objects.new(name,c))
