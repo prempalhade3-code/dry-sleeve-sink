@@ -33,3 +33,4 @@ def kick(g=1):t=T(.38);return np.tanh(np.sin(2*np.pi*(46*t+34*(1-np.exp(-t*32))/
 def hat(d=.05):x=rng.normal(0,1,int(.16*SR));return filt(x,7500,'high')*np.exp(-T(.16)/d*1.3)*.35
 def clap():
     x=rng.normal(0,1,int(.3*SR));t=T(.3);return filt(x,[900,4200],'band')*(np.exp(-t*19)+.6*np.exp(-((t-.012)/.003)**2))*.7
+def sub(m,d):t=T(d);f=hz(m);return np.tanh(1.5*(np.sin(2*np.pi*f*t)+.25*np.sin(4*np.pi*f*t)))*env(len(t),.008,.06)*.5
