@@ -9,3 +9,8 @@ def setcam(c,l,t,lens,fo=None,fs=None,roll=0,shake=0,k=0):
     look(c,l,t,roll);c.data.lens=lens
     if fs:c.data.dof.use_dof=True;c.data.dof.aperture_fstop=fs;c.data.dof.focus_distance=((V(fo) if fo is not None else t)-l).length
     else:c.data.dof.use_dof=False
+def idle(M_,k,kind='wash',kB=None,t=0,head=(0,0,0),**fc):
+    r=M_['rig'];apply_pose(r,M_['P'],kind,kB,t);r.location.x+=M_.get('dx',0)
+    rotworld(r,'neck02',Q((1,0,0),head[0]*.4+.010*noise(k*.07,2)));rotworld(r,'head',Q((0,0,1),head[1])@Q((1,0,0),head[0]*.6+.012*noise(k*.06,3))@Q((0,1,0),head[2]+.010*noise(k*.05,7)))
+    face(r,**fc)
+    if M_.get('hair'):attach_hair(r,M_['hair'])
