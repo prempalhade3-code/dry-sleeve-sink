@@ -93,3 +93,33 @@ def setpose(kind):
             t=(wh('finger3-1'+s_)-wh(f'finger{fi}-1{s_}')).normalized();rotw(f'finger{fi}-1{s_}',Q(d[k].cross(t).normalized(),.11 if fi!=5 else .19))
         rotw('finger1-1'+s_,Q(d[k].cross((cx-wh('finger1-1'+s_)).normalized()).normalized(),.25))
     store(kind);return reach,lean,c,A
+setpose('raise')
+reach,lean,c,A=setpose('wash')
+json.dump(POSES,open(f'film/sim/{sink}.pose.json','w'))
+print('REACH',reach,'lean',lean);
+print('WR',[[round(x,3) for x in wh('wrist'+q)-up3*H0] for q in('.R','.L')],'EL',[[round(x,3) for x in wh('lowerarm01'+q)-up3*H0] for q in('.R','.L')],'SOLVER W',A[0]['W'],A[1]['W'])
+bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(f'film/blend/man_{sink}.blend'))
+if sdf:
+    dg=bpy.context.evaluated_depsgraph_get()
+    for m in body.modifiers:
+        if m.name.startswith('Delete.'):m.show_viewport=False
+    up();dg.update()
+    def tree(ob):
+        e=ob.evaluated_get(dg);me=e.to_mesh();mw=ob.matrix_world;v=[mw@q.co-up3*H0 for q in me.vertices];p=[tuple(q.vertices) for q in me.polygons];t=BVHTree.FromPolygons(v,p);co=np.array([tuple(q) for q in v]);e.to_mesh_clear();return t,co
+    tb,cb=tree(body);ts,cs=tree(suit)
+    dx=.0035;lo=np.array([-.26,.0,-.16]);hi=np.array([.26,.36,.34]);N=((hi-lo)/dx).astype(int)+1
+    F=np.full(N[::-1],.05,np.float32);near=cb[(cb>lo-.05).all(1)&(cb<hi+.05).all(1)];near=np.r_[near,cs[(cs>lo-.05).all(1)&(cs<hi+.05).all(1)]]
+    # only evaluate cells close to the arms
+    occ=np.zeros(((N//10)+2)[::-1],bool);ci=((near-lo)/dx/10).astype(int)
+    for a in(-1,0,1):
+        for b in(-1,0,1):
+            for cc in(-1,0,1):
+                i=np.clip(ci+[a,b,cc],0,N//10+1);occ[i[:,2],i[:,1],i[:,0]]=True
+    K=np.argwhere(np.repeat(np.repeat(np.repeat(occ,10,0),10,1),10,2)[:N[2],:N[1],:N[0]]);print('cells',len(K),N)
+    fb,fs=tb.find_nearest,ts.find_nearest
+    for kz,ky,kx in K:
+        p=V((lo[0]+kx*dx,lo[1]+ky*dx,lo[2]+kz*dx));q,nn,_,r=fb(p,.05);b=.05 if q is None else (r if (p-q).dot(nn)>0 else -r)
+        q,nn,_,r=fs(p,.03);b2=.05 if q is None else r-.0015
+        F[kz,ky,kx]=min(b,b2)
+    with open(f'film/sim/{sink}.arm','wb') as f:np.array(N,np.int32).tofile(f);np.array([*lo,dx],np.float32).tofile(f);F.tofile(f)
+    print('SDF',F.min(),(F<0).mean())
