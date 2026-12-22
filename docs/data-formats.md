@@ -35,6 +35,10 @@ float32[ny*nz]  sample count, sum of vy, sum of vz, sum of pressure
 
 3 mm cells on the centre plane. Divide each sum by the count.
 
+## rendered frames (`render-frames-1.mkv` to `-4.mkv`)
+
+Lossless RGB H.264 (`libx264rgb`, qp 0), 270 frames per file at 24 fps. Decoding gives the original pixels exactly. `restore.sh` writes them back to `film/render_final/NNNN.png`.
+
 ## search.jsonl
 
 One design per line.
