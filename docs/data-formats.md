@@ -25,3 +25,13 @@ float32[nv*3]  normals
 int32[ni]      quad indices
 ```
 
+## fields (`*.field`)
+
+```
+int32    ny, nz
+float32  y0, z0
+float32[ny*nz]  sample count, sum of vy, sum of vz, sum of pressure
+```
+
+3 mm cells on the centre plane. Divide each sum by the count.
+
