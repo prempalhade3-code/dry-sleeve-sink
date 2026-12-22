@@ -49,3 +49,4 @@ def stream(d,a=.2,r=.3,g=1):
     return y*env(n,a,r)[:,None]*g
 def tick(f=2400,g=.3):t=T(.03);return np.sin(2*np.pi*f*t)*np.exp(-t*190)*g
 def blip(f,g=.2):t=T(.09);return (np.sin(2*np.pi*f*t)+.3*np.sin(4*np.pi*f*t))*np.exp(-t*45)*g
+def bell(m,d=1.6,g=.2):t=T(d);f=hz(m);return sum(np.sin(2*np.pi*f*r*t)*np.exp(-t*(2.2+k*2.3))/(k+1) for k,r in enumerate((1,2.01,3.02,5.4)))*g
