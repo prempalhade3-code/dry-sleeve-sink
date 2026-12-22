@@ -36,3 +36,19 @@ Mean water per 20-second wash at 6 L/min, over five user heights from 1.50 to 1.
 
 All 1,080 frames are path traced in Blender Cycles. Water positions come from the solver. Text, dimensions and callouts are projected through each frame's camera matrix, so they stay locked to the geometry.
 
+## how it works
+
+1. **solver** ([solver/sph.cpp](solver/sph.cpp)): weakly compressible delta-SPH in C++17 with surface tension, wetting and signed-distance walls.
+2. **geometry** ([solver/geom.h](solver/geom.h)): a 12-parameter sink and spout, plus a posed two-arm figure for a given body height.
+3. **search** ([solver/search.py](solver/search.py)): 150 Latin hypercube samples, then 9 generations of CMA-ES with 20 designs each. Every design is run for three body heights.
+4. **verification** ([solver/verify.py](solver/verify.py)): fresh seeds, finer resolution, misplaced hands, other flow rates, a moved drain and an ablation.
+5. **film** ([film/](film)): the character is posed at each sink, exported back to the solver as a signed-distance field, simulated at 1.6 mm, then rendered.
+
+Details are in [docs/](docs):
+[method](docs/method.md),
+[geometry](docs/geometry.md),
+[validation](docs/validation.md),
+[film pipeline](docs/film-pipeline.md),
+[data formats](docs/data-formats.md),
+[reproduce](docs/reproduce.md).
+
