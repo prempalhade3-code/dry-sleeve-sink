@@ -98,3 +98,16 @@ def setwet(M_,upto=1e9,gain=8.,n=None,extra=None,sig=.0085):
         d=((co[near][:,None]-H[None])**2).sum(2);w[near]=1-np.exp(-gain*.35*np.exp(-d/(2*sig**2)).sum(1))
     a=me.attributes.get('wet') or me.attributes.new('wet','FLOAT','POINT');a.data.foreach_set('value',w.astype(np.float32));me.update()
 def tex(m):return [n for n in m.node_tree.nodes if n.type=='TEX_IMAGE']
+def dress():
+    # suit: mid-grey wool with weave and folds; wetness mask is an attribute 'wet'
+    o=OB('male_elegantsuit01');m=o.material_slots[0].material;b=[n for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED'][0]
+    src=b.inputs['Base Color'].links[0].from_socket
+    ms=nd(m,'ShaderNodeSeparateColor',mode='HSV');lk(m,src,ms.inputs[0])
+    g=nd(m,'ShaderNodeGamma');lk(m,src,g.inputs[0]);g.inputs[1].default_value=.62
+    tint=nd(m,'ShaderNodeMix',data_type='RGBA',blend_type='MULTIPLY');tint.inputs[0].default_value=1;tint.inputs[7].default_value=(.50,.60,.80,1);lk(m,g.outputs[0],tint.inputs[6])
+    wet=nd(m,'ShaderNodeAttribute',attribute_name='wet');dk=nd(m,'ShaderNodeMix',data_type='RGBA',blend_type='MULTIPLY');dk.inputs[7].default_value=(.10,.115,.15,1);lk(m,wet.outputs[2],dk.inputs[0]);lk(m,tint.outputs[2],dk.inputs[6]);lk(m,dk.outputs[2],b.inputs['Base Color'])
+    tc=nd(m,'ShaderNodeTexCoord');wv=nd(m,'ShaderNodeTexNoise',Scale=900.,Detail=3.);lk(m,tc.outputs[3],wv.inputs[0]);bp=nd(m,'ShaderNodeBump',Strength=.25,Distance=.0006);lk(m,wv.outputs[0],bp.inputs['Height'])
+    ol=b.inputs['Normal'].links
+    if ol:lk(m,ol[0].from_socket,bp.inputs['Normal'])
+    lk(m,bp.outputs[0],b.inputs['Normal'])
+    mr=nd(m,'ShaderNodeMapRange');mr.inputs[3].default_value=.85;mr.inputs[4].default_value=.28;lk(m,wet.outputs[2],mr.inputs[0]);lk(m,mr.outputs[0],b.inputs['Roughness']);b.inputs['Sheen Weight'].default_value=.06;b.inputs['Specular IOR Level'].default_value=.3
