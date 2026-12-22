@@ -174,3 +174,5 @@ def apply_pose(rig,P,kA,kB=None,t=0):
     rig.location=V(A['loc']).lerp(V(B['loc']),t)
     for n,a in A['bones'].items():
         b=B['bones'][n];p=rig.pose.bones[n];p.rotation_mode='QUATERNION';qa=Q(a[:4]);qb=Q(b[:4]);p.rotation_quaternion=qa.slerp(qb,t) if qa.dot(qb)>=0 else qa.slerp(-qb,t);p.location=V(a[4:]).lerp(V(b[4:]),t)
+def rotworld(rig,n,q):
+    bpy.context.view_layer.update();W=rig.matrix_world;pb=rig.pose.bones[n];p=W@pb.head;pb.matrix=W.inverted()@(M.Translation(p)@q.to_matrix().to_4x4()@M.Translation(-p)@(W@pb.matrix));bpy.context.view_layer.update()
