@@ -87,3 +87,13 @@ def man(n,dx=0,hairn=9000,lod=1):
 def suitco(M_):
     bpy.context.view_layer.update();dg=bpy.context.evaluated_depsgraph_get();e=M_['suit'].evaluated_get(dg);me=e.to_mesh();a=np.empty(len(me.vertices)*3,np.float32);me.vertices.foreach_get('co',a);a=a.reshape(-1,3);w=np.array(M_['suit'].matrix_world);e.to_mesh_clear();return (a@w[:3,:3].T+w[:3,3])-np.array([0,0,H0])
 def shiftx(M_,dx):M_['dx']=dx;M_['rig'].location.x+=dx;M_['hair'] and attach_hair(M_['rig'],M_['hair'])
+def setwet(M_,upto=1e9,gain=8.,n=None,extra=None,sig=.0085):
+    me=M_['suit'].data;H=np.load(f"film/sim/{n or M_['n']}.hits.npy") if extra is None else np.zeros((0,5));H=H[H[:,0]<=upto][:,1:4];co=M_['wash_co'];w=np.zeros(len(co))
+    if extra is not None:H=np.array(extra,float).reshape(-1,3)
+    near=M_.get('near')
+    if near is None:
+        vg={g.index for g in M_['suit'].vertex_groups if g.name.startswith(('lowerarm','wrist','upperarm02'))};near=M_['near']=np.array([v.index for v in me.vertices if any(g.group in vg and g.weight>.3 for g in v.groups) and co[v.index,2]<.40])
+    if len(H):
+        H=np.concatenate([co[near][((co[near][None]-h[:,None])**2).sum(2).argmin(1)] for h in np.array_split(H,max(1,len(H)//100))])
+        d=((co[near][:,None]-H[None])**2).sum(2);w[near]=1-np.exp(-gain*.35*np.exp(-d/(2*sig**2)).sum(1))
+    a=me.attributes.get('wet') or me.attributes.new('wet','FLOAT','POINT');a.data.foreach_set('value',w.astype(np.float32));me.update()
