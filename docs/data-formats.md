@@ -2,3 +2,17 @@
 
 All binary files are little endian.
 
+## particle frames (`*.frames`, `*.fr`)
+
+```
+repeat per frame:
+  int32    n
+  n times: float32 x, y, z, vx, vy, vz, p
+           int32   id
+int32      -1
+int32      m
+uint8[m]   fate code of particle id 0..m-1
+```
+
+SI units. The origin is the front edge of the basin at rim height: x lateral, y away from the user, z up. Fate codes are listed in [method](method.md).
+
