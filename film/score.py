@@ -48,3 +48,4 @@ def stream(d,a=.2,r=.3,g=1):
         q=drip(rng.uniform(500,1700),rng.uniform(.05,.28));i=rng.integers(0,max(1,n-len(q)));p=rng.uniform(.2,.8);y[i:i+len(q)]+=np.stack([q*p,q*(1-p)],1)
     return y*env(n,a,r)[:,None]*g
 def tick(f=2400,g=.3):t=T(.03);return np.sin(2*np.pi*f*t)*np.exp(-t*190)*g
+def blip(f,g=.2):t=T(.09);return (np.sin(2*np.pi*f*t)+.3*np.sin(4*np.pi*f*t))*np.exp(-t*45)*g
