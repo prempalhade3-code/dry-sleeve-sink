@@ -23,3 +23,9 @@ def saw(f,t,det=(0,),h=24):
     return y/len(det)
 def pad(ms,d,a=.3,r=.6,cut=1800,g=.12):
     t=T(d);L=sum(saw(hz(m),t,(-9,4,11),16) for m in ms);R=sum(saw(hz(m),t,(-5,7,-12),16) for m in ms);return filt(np.stack([L,R],1),cut)*env(len(t),a,r)[:,None]*g
+def choir(ms,d,a=.25,r=1.):
+    t=T(d);o=np.zeros((len(t),2))
+    for m in ms:
+        for c in range(2):
+            vib=1+.0035*np.sin(2*np.pi*(5.1+.3*c)*t+rng.uniform(0,6));ph=np.cumsum(hz(m)*vib*2**(rng.uniform(-7,7)/1200))/SR*2*np.pi;o[:,c]+=sum(np.sin(k*ph)/k**.9 for k in range(1,20))
+    y=sum(filt(o,[f*.88,f*1.12],'band')*g for f,g in((700,1.),(1150,.7),(2700,.28)));return (y+.12*filt(o,500))*env(len(t),a,r)[:,None]*.16
