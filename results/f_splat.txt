@@ -1,0 +1,1 @@
+{"test":"splat","dx":0.0025,"alpha":0.05,"beta":3,"We":577,"omega":2301,"thrown":0.0000}
