@@ -176,3 +176,13 @@ def apply_pose(rig,P,kA,kB=None,t=0):
         b=B['bones'][n];p=rig.pose.bones[n];p.rotation_mode='QUATERNION';qa=Q(a[:4]);qb=Q(b[:4]);p.rotation_quaternion=qa.slerp(qb,t) if qa.dot(qb)>=0 else qa.slerp(-qb,t);p.location=V(a[4:]).lerp(V(b[4:]),t)
 def rotworld(rig,n,q):
     bpy.context.view_layer.update();W=rig.matrix_world;pb=rig.pose.bones[n];p=W@pb.head;pb.matrix=W.inverted()@(M.Translation(p)@q.to_matrix().to_4x4()@M.Translation(-p)@(W@pb.matrix));bpy.context.view_layer.update()
+def face(rig,blink=0,brow=0,frown=0,smile=0,eyes=None):
+    X=Q((1,0,0),1)
+    for s in 'LR':
+        sg=1 if s=='R' else -1
+        if blink:rotworld(rig,'orbicularis03.'+s,Q((1,0,0),-.62*blink));rotworld(rig,'orbicularis04.'+s,Q((1,0,0),.12*blink))
+        if brow:
+            for b in('oculi01.','oculi02.'):rotworld(rig,b+s,Q((1,0,0),.10*brow))
+        if smile or frown:rotworld(rig,'risorius03.'+s,Q((0,1,0),-sg*(.10*smile-.10*frown)))
+        if eyes is not None:
+            W=rig.matrix_world;pb=rig.pose.bones['eye.'+s];d0=(W@pb.tail-W@pb.head).normalized();rotworld(rig,'eye.'+s,d0.rotation_difference((V(eyes)-W@pb.head).normalized()))
