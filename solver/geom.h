@@ -105,3 +105,4 @@ inline float handSDF(const Arm&A,V3 v){
   return smin(best,dd,.016f);}
 const float CUFF=.080f,SLEEVE=.006f;
 inline float armCoord(const Arm&A,V3 v){return dot(A.W-v,A.u);} // distance up the arm from the wrist crease
+inline float armSDF(const Pose&P,V3 v){return std::min(handSDF(P.arm[0],v),handSDF(P.arm[1],v));}
