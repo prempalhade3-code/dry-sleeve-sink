@@ -1,0 +1,9 @@
+"""Latin-hypercube exploration then CMA-ES refinement. Every design is simulated for three statures."""
+import os, numpy as np, json, subprocess, sys
+from concurrent.futures import ThreadPoolExecutor
+VARS=dict(Ho=(.02,.20),reach=(.11,.26),alpha=(-15,55),d=(.008,.020),b=(.14,.21),D=(.10,.20),p=(1.5,5),q=(1.6,6),yd=(-.5,.6),lip=(0,.08),fd=(0,.05),n=(2,5))
+K=list(VARS);lo=np.array([VARS[k][0] for k in K]);hi=np.array([VARS[k][1] for k in K]);ST=(1.50,1.67,1.85)
+pool=ThreadPoolExecutor(6);out=open('results/search.jsonl','a')
+def sim(cfg,st,seed,dx=4,**kw):
+    a=[f'{k}={v:.5g}' for k,v in {**cfg,**kw}.items()]
+    return json.loads(subprocess.run(['nice','./solver/run',*a,f'stature={st}',f'seed={seed}',f'dx={dx}'],capture_output=True,text=True,timeout=300).stdout)
