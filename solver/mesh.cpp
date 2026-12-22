@@ -28,3 +28,6 @@ M mesh(string name,Fn f,V3 lo,V3 hi,float d,Fn ao,int mode=0){ // mode 1: keep x
     if(s!=(at(i,j+1,k)<0))quad(I(i-1,j,k-1),I(i,j,k-1),I(i,j,k),I(i-1,j,k),s);
     if(s!=(at(i,j,k+1)<0))quad(I(i-1,j-1,k),I(i,j-1,k),I(i,j,k),I(i-1,j,k),!s);}
   return m;}
+M capMesh(Fn f,float y0,float y1,float z0,float z1,float d){M m;m.name="cap";auto put=[&](V3 q){m.p.push_back(0);m.p.push_back(lround(q.y*SC));m.p.push_back(lround(q.z*SC));m.n.insert(m.n.end(),{127,0,0,127});return (uint32_t)(m.p.size()/3-1);};
+  for(float y=y0;y<y1;y+=d)for(float z=z0;z<z1;z+=d){V3 c[4]={{0,y,z},{0,y+d,z},{0,y+d,z+d},{0,y,z+d}};float v[4];int s=0;for(int k=0;k<4;k++){v[k]=f(c[k]);s+=v[k]<0;}if(!s)continue;vector<uint32_t>g;for(int k=0;k<4;k++){int n=(k+1)%4;if(v[k]<0)g.push_back(put(c[k]));if((v[k]<0)!=(v[n]<0))g.push_back(put(c[k]+(c[n]-c[k])*(v[k]/(v[k]-v[n]))));}
+    for(size_t k=2;k<g.size();k++){m.i.push_back(g[0]);m.i.push_back(g[k-1]);m.i.push_back(g[k]);}}return m;}
