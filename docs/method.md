@@ -50,3 +50,12 @@ score = mean(j) + 0.5 max(j)
 
 The last term matters. An earlier search was discarded because its winner kept sleeves dry partly by missing the hands. That design is kept as `reject` in [film/designs.json](../film/designs.json) and appears in the film.
 
+## search
+
+- 150 Latin hypercube samples over 12 parameters.
+- CMA-ES started from the best seven samples, 9 generations of 20.
+- 4 mm particle spacing, three simulations per design.
+- 330 designs in total. 8 were unreachable for at least one user.
+
+Every design, its score and its raw outputs are in [results/search.jsonl](../results/search.jsonl), one per line. The final geometry is line 302 (generation 8, score 17.5, the lowest of the search) with its dimensions rounded.
+
