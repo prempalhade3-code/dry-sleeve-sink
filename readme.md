@@ -52,3 +52,16 @@ Details are in [docs/](docs):
 [data formats](docs/data-formats.md),
 [reproduce](docs/reproduce.md).
 
+## layout
+
+```
+solver/    c++ solver, search, verification, page build scripts
+results/   search log, verification runs, validation output
+site/      interactive viewer (three.js) with the 2 mm flow data
+film/      blender scene code, character, sound, compositing
+video/     finished film, preview, stills
+docs/      method, validation and pipeline notes
+```
+
+Raw particle frames, meshes and rendered frames are too large for git. They are attached to the [v1.0 release](../../releases/tag/v1.0), and `./restore.sh` puts them back in place.
+
