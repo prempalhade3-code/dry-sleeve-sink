@@ -322,3 +322,16 @@ def armd(n,X):
     if n not in _AR:
         d=open(f'film/sim/{n}.arm','rb').read();N=np.frombuffer(d,np.int32,3);b=np.frombuffer(d,np.float32,4,12);_AR[n]=(N,b,np.frombuffer(d,np.float32,int(np.prod(N)),28).reshape(N[::-1]))
     N,b,F=_AR[n];i=np.round((X-b[:3])/b[3]).astype(int);ok=((i>=0)&(i<N)).all(1);o=np.full(len(X),.05,np.float32);j=i[ok];o[ok]=F[j[:,2],j[:,1],j[:,0]];return o
+def surf2(S,f,sub=0.,mist=.10,arms=True,rr=1.45):
+    P,ID=S.raw(f);X=(P[:,:3]+P[:,3:6]*(sub/96.)).astype(np.float64)
+    if len(X)<40:return None
+    d=_sp(S.n);c,g=cavity(X,d);o=np.array(GEO[S.n]['o']);j=np.array(GEO[S.n]['j'])
+    inb=(X[:,2]<-.012)&(c<0);hand=armd(S.n,X)<.0065
+    r=X-o;tt=np.clip((r*j).sum(1),0,None);jet=(np.linalg.norm(r-tt[:,None]*j,axis=1)<.012)&(tt<.14)
+    rnd=((ID.astype(np.int64)*2654435761)%1000)/1000.
+    film=inb&~hand&~jet&((c>-.0105)|(rnd>mist));out=[]
+    if film.sum()>40:out.append(filmsheet(S.n,X[film]-g[film]*c[film][:,None],S.dx,sig=.0045))
+    if (~film).sum()>40:out.append(_rec(X[~film],S.dx/2*rr,2.,16))
+    if len(out)==1:return out[0]
+    return np.concatenate([out[0][0],out[1][0]]),np.concatenate([out[0][1],out[1][1]+len(out[0][0])])
+
