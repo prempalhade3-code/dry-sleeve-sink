@@ -28,3 +28,20 @@ s^q + t^p = 1
 
 The plan radius uses a superellipse with exponent `n`. Slope and curvature are continuous from wall to floor.
 
+## ablation
+
+Score when one group of parameters is moved from classic to optimised (lower is better).
+
+| change | score | sleeve water (mL) |
+|---|---:|---:|
+| none | 122.7 | 26.5 |
+| rim shape | 115.4 | 22.9 |
+| outlet bore | 93.2 | 20.8 |
+| bowl shape | 73.2 | 16.5 |
+| bowl size | 69.0 | 12.1 |
+| outlet position | 147.0 | 17.6 |
+| stream angle | 164.1 | 48.1 |
+| all except bowl size | 69.5 | 16.7 |
+| all | 27.4 | 5.5 |
+
+Tilting the stream or moving the outlet makes a shallow bowl worse. Both only pay off with the deeper bowl. Source: [results/ablate.json](../results/ablate.json).
