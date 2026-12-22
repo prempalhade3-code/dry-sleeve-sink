@@ -57,3 +57,12 @@ t=T(3.3);dr=filt(saw(hz(38),t,(-6,6),12)+.6*saw(hz(45),t,(-4,9),12),420)*np.lins
 tr=(saw(hz(81),t,(-10,8),8)*.5+saw(hz(82),t,(5,-6),8)*.5)*(.55+.45*np.sign(np.sin(2*np.pi*13*t)))*np.linspace(0,1,len(t))**2.2*.05;put('wet',0,filt(tr,5000))
 for b,g in((0.05,.7),(.30,.45),(1.05,.8),(1.30,.5),(1.95,.95),(2.18,.6),(2.70,1.1),(2.90,.8)):put('mus',b,filt(kick(),160)*g*1.1)
 put('fx',1.7,whoosh(1.58,True,180,3500),.42);put('fx',F(78),splat(),.95);put('wet',F(78),splat(),.4)
+# ---- 2 the problem: sneaking pizzicato
+put('fx',F(92),stream(F(178-92)+.1,.05,.12),.30);bt=.299
+seq=[(0,50),(1,57),(2,53),(3,57),(4,49),(5,57),(6,52),(7,57),(8,48),(9,57),(10,53),(11,57)]
+for i,m in seq:
+    tt=F(92)+i*bt;put('mus',tt,pluck(m),.52,-.25);put('wet',tt,pluck(m),.12)
+    if i in(2,3,6,7,10,11):put('mus',tt,pluck(m+12),.30,.3)
+for i,m in((1.5,69),(2.5,72),(5.5,69),(6.5,73),(9,74),(9.5,72),(10,69),(10.5,65)):put('mus',F(92)+i*bt,pluck(m,.5),.42,.35)
+put('fx',F(178),stream(.25,.001,.22),.25);put('mus',F(178),pluck(38,1.4),.7);put('mus',F(178),pluck(50,1.2),.4)
+for tt,f in((8.62,820),(9.12,1040),(9.55,760),(9.98,930)):put('fx',tt,drip(f),.34,rng.uniform(-.4,.4));put('wet',tt,drip(f),.30)
