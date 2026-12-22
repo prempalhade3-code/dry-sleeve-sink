@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The dry sleeve sink</title>
+<meta name="claude:search" content="Interactive computational fluid dynamics study of why washing hands wets your sleeves, and the sink and faucet geometry that prevents it. Shows two washbasins side by side in 3D with simulated water, section cuts, speed and destination colouring, a dimensioned drawing, velocity and pressure fields, search results and validation. Also known as the wet sleeve epidemic, a sink geometry optimisation report.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--deep:#0d343a;--bg:light-dark(#fff,#0b2226);--ink:light-dark(#10282c,#eaf2f1);--mut:light-dark(#536a6e,#9db4b6);--line:light-dark(#d5dfe0,#28474c);--band:light-dark(#e6f0f0,#102d32);--water:light-dark(#1b7fa8,#4cb4d8);--grey:light-dark(#8a9a9c,#7b9295);--hot:light-dark(#d2321a,#ff6a4d);--amb:light-dark(#b87400,#f0a93a);--clay:light-dark(#c4785a,#b06a4e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(36px,5vw,76px) max(4vw,16px)}.in{max-width:1240px;margin:auto}.alt{background:var(--band)}
+h1,h2,h3{line-height:1.08;letter-spacing:-.015em;margin:0;text-wrap:balance}h1{font-size:clamp(32px,4.4vw,52px);font-weight:700}h2{font-size:clamp(27px,3.2vw,40px);font-weight:700;max-width:24ch}h3{font-size:19px;font-weight:600;line-height:1.25}
+p{margin:.7em 0 0;max-width:66ch}.mut{color:var(--mut)}small,.cap{font-size:14px;line-height:1.45;color:var(--mut)}
+.hero{background:var(--deep);color:#eef5f4;padding:clamp(22px,3vw,40px) 0 0}.hero .top{padding:0 max(4vw,16px)}.hero .top>div{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px 48px;align-items:end}.hero p{margin:0;color:#c5d8d8}
+#stage{position:relative;height:clamp(420px,64vh,760px);margin-top:18px;background:#205459}canvas#gl{width:100%;height:100%;display:block;cursor:grab}canvas#gl:active{cursor:grabbing}
+#stage .lab{position:absolute;top:14px;padding:0 max(2vw,16px);pointer-events:none;text-shadow:0 1px 6px #0d343a99}#stage .lab b{display:block;font-size:18px;line-height:1.2}#stage .lab span{font-size:15px;color:#dcebea}#l1{left:0}#l2{left:50%}#split{position:absolute;left:50%;top:0;bottom:0;width:2px;background:#0d343a}
+#load{position:absolute;inset:auto 0 0 0;height:5px;background:#0d343a}#load i{display:block;height:100%;width:0;background:#eef5f4}#msg{position:absolute;left:0;right:0;top:46%;text-align:center;font-size:16px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:14px max(4vw,16px) 18px;max-width:calc(1240px + 8vw);margin:auto}
+.seg{display:inline-flex;border:1px solid #5b8387;border-radius:8px;overflow:hidden}button,select{font:inherit;font-size:16px;min-height:44px;padding:0 14px;color:#eef5f4;background:transparent;border:0;cursor:pointer}.seg button+button{border-left:1px solid #5b8387}button[aria-pressed=true]{background:#eef5f4;color:#0d343a}.bar>button,.bar select{border:1px solid #5b8387;border-radius:8px}select option{color:#10282c;background:#fff}:focus-visible{outline:3px solid #f0a93a;outline-offset:2px}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:#dcebea;min-height:22px}.key i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}.key .g{width:150px;height:10px;border-radius:5px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px clamp(28px,4vw,64px);margin-top:32px}.wide{margin-top:32px}
+.big{font-size:clamp(46px,7vw,92px);font-weight:700;line-height:.95;letter-spacing:-.03em}.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:30px}.nums p{margin-top:8px}.nums .n{font-size:clamp(34px,4.6vw,58px);font-weight:700;line-height:1;letter-spacing:-.02em}
+svg{display:block;width:100%;overflow:visible}svg text{font:14px "Schibsted Grotesk",system-ui,sans-serif;fill:var(--ink)}svg .m{fill:var(--mut)}
+.rows{display:grid;gap:14px;margin-top:18px}.rw{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:4px 14px;align-items:center}.rw .t{position:relative;height:26px}.rw .t i{position:absolute;left:0;top:0;height:100%;border-radius:0 4px 4px 0;background:var(--grey)}.rw .t b{position:absolute;top:0;line-height:26px;padding-left:8px;font-weight:600;font-size:16px;white-space:nowrap}.rw .o i{background:var(--water)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;margin-top:24px;font-size:16px}th,td{text-align:left;vertical-align:top;padding:11px 18px 11px 0;border-bottom:1px solid var(--line)}th{font-size:14px;color:var(--mut);font-weight:500}td:nth-child(-n+3){font-variant-numeric:tabular-nums}td:nth-child(3){font-weight:600}
+.flds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:26px}.flds canvas{width:100%;display:block;background:var(--deep);border-radius:4px}.flds figcaption{margin-top:8px}figure{margin:0}
+.lk{color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:8px}.lk[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:14px;line-height:1.35;padding:7px 10px;border-radius:6px;max-width:260px;opacity:0;z-index:9}
+ul{padding-left:1.1em;max-width:70ch}li{margin:.45em 0}details{margin-top:20px}summary{cursor:pointer;min-height:44px;font-weight:600}
+@media(max-width:760px){.hero .top>div,.two,.flds{grid-template-columns:minmax(0,1fr)}.nums{grid-template-columns:minmax(0,1fr);gap:18px}#stage{height:44vh;min-height:330px}#stage .lab b{font-size:15px}#stage .lab span{font-size:13px}.rw{grid-template-columns:minmax(0,1fr)}
+table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0 3px 8.5em}.stack td::before{content:attr(data-l);float:left;width:8em;margin-left:-8.5em;color:var(--mut);font-weight:400}}
+</style></head><body>
+<header class="hero"><div class="top"><div><h1 id="h1">__H1__</h1><p id="lede">__LEDE__</p></div></div>
+<div id="stage"><canvas id="gl" aria-label="Two washbasins side by side with simulated running water. Drag to rotate."></canvas><div id="split"></div><div class="lab" id="l1"><b></b><span></span></div><div class="lab" id="l2"><b></b><span></span></div><div id="msg">Loading simulated water…</div><div id="load"><i></i></div></div>
+<div class="bar"><select id="cmp" aria-label="Conventional sink to compare"></select>
+<div class="seg" id="mode" role="group" aria-label="Water display"><button data-v="0" aria-pressed="true">Water</button><button data-v="2" aria-pressed="false">Destination</button><button data-v="1" aria-pressed="false">Speed</button></div>
+<div class="seg" id="cam" role="group" aria-label="Viewpoint"><button data-v="q" aria-pressed="true">Overview</button><button data-v="s" aria-pressed="false">Section</button><button data-v="c" aria-pressed="false">Cuff</button><button data-v="t" aria-pressed="false">Above</button></div>
+<button id="pp" aria-pressed="false">Pause</button><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button><div class="key" id="key"></div></div></header>
+<main>__MAIN__</main><div id="tip" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script><script src="viewer.js"></script><script src="page.js"></script></body></html>
