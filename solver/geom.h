@@ -17,3 +17,4 @@ inline V3 cross(V3 a,V3 b){return{a.y*b.z-a.z*b.y,a.z*b.x-a.x*b.z,a.x*b.y-a.y*b.
 inline float len(V3 a){return sqrtf(dot(a,a));}
 inline V3 norm(V3 a){float l=len(a);return a*(1/(l>1e-12f?l:1e-12f));}
 inline float clampf(float v,float a,float b){return std::min(std::max(v,a),b);}
+inline float sstep(float a,float b,float x){float t=clampf((x-a)/(b-a),0,1);return t*t*(3-2*t);}
