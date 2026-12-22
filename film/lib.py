@@ -126,3 +126,5 @@ def cyl(n,l,r,h,m,rot=(0,0,0),v=64,bev=.002,r2=None):
     for p in o.data.polygons:p.use_smooth=len(p.vertices)==4
     if bev:b=o.modifiers.new('b','BEVEL');b.width=bev;b.segments=3;b.limit_method='ANGLE'
     return o
+def torus(n,l,R_,r,m,rot=(0,0,0)):
+    bpy.ops.mesh.primitive_torus_add(major_radius=R_,minor_radius=r,major_segments=96,minor_segments=20,location=l,rotation=rot);o=bpy.context.view_layer.objects.active;o.name=n;o.data.materials.append(m);[setattr(p,'use_smooth',True) for p in o.data.polygons];return o
