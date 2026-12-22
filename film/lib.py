@@ -17,3 +17,4 @@ def nd(m,t,**k):
         else:setattr(n,a,v)
     return n
 def lk(m,a,b):m.node_tree.links.new(a,b)
+def bs(m):return m.node_tree.nodes['Principled BSDF']
