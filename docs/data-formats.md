@@ -49,3 +49,6 @@ One design per line.
 
 Solver output, in mL per 20 s: `runback` and `splashsleeve` (sleeves), `front` (toward the user), `deck` (counter), `drain`. `hit` is the fraction of water that touched the hands.
 
+## camera files (`film/cam/NNNN.json`)
+
+`M` is the 4x4 world-to-clip matrix. `A` holds the named 3D anchors used by the labels.
