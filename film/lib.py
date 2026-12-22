@@ -360,3 +360,9 @@ def kill(prefix):
     for o in [o for o in bpy.data.objects if o.name.startswith(prefix)]:
         d=o.data;t=o.type;bpy.data.objects.remove(o)
         if d and d.users==0:{'MESH':bpy.data.meshes,'CURVE':bpy.data.curves,'POINTCLOUD':bpy.data.pointclouds,'FONT':bpy.data.curves}.get(t,bpy.data.meshes).remove(d)
+def holo(col=(.10,.55,.9),s=.9,wet=False,base=.035):
+    m=bpy.data.materials.new('holo');m.use_nodes=True;t=m.node_tree;t.nodes.clear();lw=t.nodes.new('ShaderNodeLayerWeight');lw.inputs[0].default_value=.35;pw=nd(m,'ShaderNodeMath',operation='POWER');pw.inputs[1].default_value=2.2;lk(m,lw.outputs[1],pw.inputs[0]);ad=nd(m,'ShaderNodeMath',operation='MULTIPLY_ADD');ad.inputs[1].default_value=.8;ad.inputs[2].default_value=base;lk(m,pw.outputs[0],ad.inputs[0])
+    e=t.nodes.new('ShaderNodeEmission');e.inputs[0].default_value=(*col,1);e.inputs[1].default_value=s;tr=t.nodes.new('ShaderNodeBsdfTransparent');x=t.nodes.new('ShaderNodeMixShader');fac=ad.outputs[0]
+    if wet:
+        a=attr(m,'wet');mc=nd(m,'ShaderNodeMix',data_type='RGBA');mc.inputs[6].default_value=(*col,1);mc.inputs[7].default_value=(1,.10,.03,1);lk(m,a.outputs[2],mc.inputs[0]);lk(m,mc.outputs[2],e.inputs[0]);mx=nd(m,'ShaderNodeMath',operation='MAXIMUM');ml=nd(m,'ShaderNodeMath',operation='MULTIPLY');ml.inputs[1].default_value=.8;lk(m,a.outputs[2],ml.inputs[0]);lk(m,ml.outputs[0],mx.inputs[0]);lk(m,fac,mx.inputs[1]);fac=mx.outputs[0]
+    lk(m,fac,x.inputs[0]);lk(m,tr.outputs[0],x.inputs[1]);lk(m,e.outputs[0],x.inputs[2]);o=t.nodes.new('ShaderNodeOutputMaterial');lk(m,x.outputs[0],o.inputs[0]);return m
