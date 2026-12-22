@@ -96,3 +96,15 @@ for i,m in enumerate([50,None,57,None,53,None,57,None,49,None,56,None,52,None,57
     if m:put('mus',t0+i*.262,pluck(m),.46,-.2);put('mus',t0+i*.262+.131,pluck(m+15 if i%4==0 else m+12,.4),.26,.3)
 put('wet',t0+2.72,bell(93,.8),.25)
 st=F(532+99);put('fx',st-.30,whoosh(.32,True,200,4000),.7);put('fx',st,boom(1.6),1.05);put('fx',st,filt(rng.normal(0,1,int(.12*SR)),2500)*np.exp(-T(.12)*45),1.2);put('wet',st,clap(),.7)
+# ---- 6 the answer
+h=F(664);bl=6.75/14;put('fx',h-.55,whoosh(.55,True,200,8000),.55);put('fx',h,boom(2.6),.75)
+for i,(ch,ro) in enumerate((([50,57,62,66],38),([47,54,62,66],35),([43,55,59,62],31),([45,57,61,64],33))):
+    d=[4,4,3,3][i];tt=h+[0,4,8,11][i]*bl;put('mus',tt,pad(ch,d*bl+.35,.12,.4,2100,.10));put('wet',tt,choir([c+12 for c in ch[1:]],d*bl+.4,.2,.5),.30)
+    for b in range(d*2):put('mus',tt+b*bl/2,sub(ro,bl/2*.8),.30)
+    for b in range(d*4):put('wet',tt+b*bl/4,pluck(ch[b%4]+24,.5),.16,.6*(-1)**b);put('mus',tt+b*bl/4,pluck(ch[b%4]+24,.4),.13,.6*(-1)**b)
+for b in range(14):
+    if b>=4:put('mus',h+b*bl,kick(),.45)
+    if b>=4 and b%2:put('mus',h+b*bl,clap(),.20)
+put('fx',F(670),servo(1.68,70,210),.55);put('fx',F(711),boom(.8),.35)
+for f in(714,727,740):put('fx',F(f),tick(1800),.9);put('wet',F(f),bell(86,.8),.18)
+put('fx',F(760),stream(2.75,.3,.3),.10);put('fx',F(826)-.7,whoosh(.7,True,300,9000),.55)
