@@ -300,3 +300,11 @@ def _blur(a,s):
             o[tuple(sl)]+=w*a[tuple(sr)]
         a=o
     return a
+def filmsheet(n,X,dx,sig=.0032,gain=1.15,mn=.00009):
+    p,nr,q=bowl(n);vx=.0018;lo=p.min(0)-.012;N=((p.max(0)+.012-lo)/vx).astype(int)+2;i=((X-lo)/vx).round().astype(int);ok=((i>=0)&(i<N)).all(1);i=i[ok]
+    g=np.bincount(i[:,0]*N[1]*N[2]+i[:,1]*N[2]+i[:,2],minlength=int(np.prod(N))).astype(np.float32).reshape(N)*(dx**3/vx**3);g=_blur(g,sig/vx)
+    u=(p-lo)/vx;b=u.astype(int);t=u-b;h=0
+    for a in range(8):
+        o=np.array([a&1,a>>1&1,a>>2]);w=np.prod(np.where(o,t,1-t),1);h=h+w*g[tuple((b+o).T)]
+    h=h*sig*math.sqrt(2*math.pi)*gain;f=q[(h[q]>mn).all(1)];us,inv=np.unique(f,return_inverse=True);inv=inv.reshape(-1,4);v=p[us]+nr[us]*(h[us]-mn*.8)[:,None]
+    return v.astype(np.float32),np.concatenate([inv[:,[0,1,2]],inv[:,[0,2,3]]]).astype(np.int32)
