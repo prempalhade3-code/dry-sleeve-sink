@@ -52,3 +52,10 @@ def drips(m,k,seed=2,n=14,vis=1):
     for i in range(n):
         T=g.uniform(14,30);ph=g.uniform(0,T);tt=((k+ph)%T)/24;p=tips[i%len(tips)]-V((0,0,.003));grow=min(tt/.25,1);z=0 if tt<.25 else 4.9*(tt-.25)**2;X.append(p-V((0,0,z+H0)));R.append(.0023*grow**.5*(1 if i<n*vis else 0))
     return blobs(X,R)
+def s2b():
+    cycles(7,bounces=6,thr=.06);bathroom('classic');m=man('classic');bpy.data.objects['wallF'].visible_camera=False;setwet(m,gain=16);c=cam((0,0,1),(0,1,1),35);area((.40,.75,1.98),(0,-.1,1.55),4.5,.28,(1,.93,.85))
+    def f(k):
+        t=sm(0,15,k);e=1-t;lookup=sm(16,27,k);bl=max(0,1-abs(k-44)/2.6)+max(0,1-abs(k-24)/2.4);cl=mix((.20,.95,1.52),(.13,.80,1.58),sm(0,72,k))
+        idle(m,k,'wash','raise',t,head=(-.38*(1-lookup)*t+.03*sm(50,60,k),.10*(1-lookup),.05*sm(50,62,k)),blink=min(bl,1),brow=.9*sm(48,56,k),frown=1.2*sm(28,40,k),eyes=cl if k>20 else None);wmesh(drips(m,k,vis=min(1,t+.2)))
+        setcam(c,cl,mix((0,-.05,1.36),(0,-.05,1.435),sm(8,60,k)),mix((25,0,0),(29.5,0,0),sm(8,72,k))[0],(0,-.03,1.45),3.5,shake=.003,k=k)
+    return f
