@@ -39,3 +39,10 @@ def blobs(X,Rr):
     import bmesh
     if not hasattr(blobs,'b'):bm=bmesh.new();bmesh.ops.create_icosphere(bm,subdivisions=2,radius=1);blobs.b=(np.array([tuple(v.co) for v in bm.verts],np.float32),np.array([[v.index for v in f.verts] for f in bm.faces],np.int32))
     v,t=blobs.b;X=np.array([tuple(q) for q in X],np.float32);return ((X[:,None]+v[None]*np.asarray(Rr,np.float32)[:,None,None]).reshape(-1,3),(t[None]+(np.arange(len(X))*len(v))[:,None,None]).reshape(-1,3).astype(np.int32))
+# ---- S2 the problem
+def s2a():
+    cycles(7,bounces=6,thr=.06);bathroom('classic');m=man('classic');bpy.data.objects['wallF'].visible_camera=False;boxm('ext',(-1.7,.597,H0-.0185-.034),(1.7,1.7,H0-.0185+.0003),bpy.data.materials['marble'],0);S=Sim('classic',.0016);c=cam((0,0,1),(0,1,1),35);bpy.data.objects['wallF'].location.y+=1.15
+    def f(k):
+        fr=52+k*2.1;setwet(m,fr,gain=5);wmesh(surf2(S,int(fr),fr%1));idle(m,k,head=(-.02,0,0));t=sm(0,86,k)
+        setcam(c,mix((.74,1.12,1.36),(.50,.88,1.26),t),mix((.0,.05,1.13),(.0,.10,1.06),t),27,(0,.06,1.05),3.2,shake=.004,k=k)
+    return f
