@@ -106,3 +106,5 @@ def comp(src,dst,f):
     if al.getbbox():
         sh=al.filter(ImageFilter.GaussianBlur(9)).point(lambda v:min(255,int(v*.95)));b=Image.composite(Image.new('RGB',b.size,(4,8,12)),b,sh.point(lambda v:int(v*.62)));b.paste(g.convert('RGB'),(0,0),al)
     b.save(f'{dst}/{f:04d}.png',compress_level=1)
+if __name__=='__main__':
+    os.makedirs(sys.argv[2],exist_ok=True);[comp(sys.argv[1],sys.argv[2],int(f)) for f in sys.argv[3:]]
