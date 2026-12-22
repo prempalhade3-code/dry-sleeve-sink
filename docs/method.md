@@ -59,3 +59,6 @@ The last term matters. An earlier search was discarded because its winner kept s
 
 Every design, its score and its raw outputs are in [results/search.jsonl](../results/search.jsonl), one per line. The final geometry is line 302 (generation 8, score 17.5, the lowest of the search) with its dimensions rounded.
 
+## final comparison
+
+Four sinks, heights from 1.50 to 1.90 m, three seeds that played no part in the search, 3 mm spacing. Heights of 1.25 m were also run: at an 850 mm rim a child that tall cannot reach under the three standard-height spouts.
