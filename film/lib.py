@@ -55,3 +55,10 @@ def cam(l,t,lens=50,f=None,fo=None,roll=0):
     c=link(bpy.data.objects.new('cam',bpy.data.cameras.new('cam')));look(c,l,t,roll);c.data.lens=lens;c.data.clip_start=.005;C().camera=c
     if f:c.data.dof.use_dof=True;c.data.dof.aperture_fstop=f;c.data.dof.focus_distance=(V(fo or t)-V(l)).length
     return c
+def cycles(samples=48,w=1920,h=1080,bounces=8,thr=.03):
+    s=C();s.render.engine='CYCLES';p=bpy.context.preferences.addons['cycles'].preferences;p.compute_device_type='METAL';p.get_devices()
+    for d in p.devices:d.use=d.type=='METAL'
+    c=s.cycles;c.device='GPU';c.samples=samples;c.adaptive_threshold=thr;c.use_denoising=True;c.denoiser='OPENIMAGEDENOISE';c.denoising_use_gpu=True;c.denoising_quality='BALANCED';c.max_bounces=bounces;c.transmission_bounces=bounces;c.glossy_bounces=4;c.diffuse_bounces=3;c.caustics_reflective=False;c.caustics_refractive=False;c.sample_clamp_indirect=3;c.denoising_input_passes='RGB_ALBEDO_NORMAL';c.denoising_prefilter='FAST';c.transparent_max_bounces=12;c.blur_glossy=.5
+    s.render.use_persistent_data=True;r=s.render;r.resolution_x=w;r.resolution_y=h;r.resolution_percentage=100;r.fps=24;r.image_settings.file_format='PNG'
+    s.view_settings.view_transform='AgX';s.view_settings.look='AgX - Medium High Contrast'
+HH={}
