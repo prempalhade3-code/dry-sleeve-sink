@@ -256,3 +256,11 @@ class Sim:
         if len(X)<30:return None
         o=ps.reconstruction_pipeline(X,particle_radius=s.dx/2*rr,smoothing_length=2.0,cube_size=.66,iso_surface_threshold=.6,mesh_smoothing_iters=16,mesh_smoothing_weights=True,mesh_cleanup=True,decimate_barnacles=True)
         m=o[0] if isinstance(o,tuple) else o;q=m.mesh;return np.asarray(q.vertices,np.float32),np.asarray(q.triangles,np.int32)
+def wmesh(d,name='water',m=None,z=H0,loc=None):
+    if d is None:d=(np.zeros((3,3),np.float32),np.array([[0,1,2]],np.int32))
+    v,t=d;o=bpy.data.objects.get(name);me=bpy.data.meshes.new(name);me.vertices.add(len(v));me.vertices.foreach_set('co',v.ravel());me.loops.add(t.size);me.loops.foreach_set('vertex_index',t.ravel());me.polygons.add(len(t));me.polygons.foreach_set('loop_start',np.arange(len(t))*3);me.polygons.foreach_set('use_smooth',np.ones(len(t),bool));me.update(calc_edges=True)
+    me.materials.append(m or bpy.data.materials.get('water') or glassw())
+    if o:old=o.data;o.data=me;bpy.data.meshes.remove(old)
+    else:o=link(bpy.data.objects.new(name,me));o.location=loc or (0,0,z)
+    return o
+DES=json.load(open('film/designs.json'))
