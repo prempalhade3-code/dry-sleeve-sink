@@ -7,3 +7,7 @@ pool=ThreadPoolExecutor(6);out=open('results/search.jsonl','a')
 def sim(cfg,st,seed,dx=4,**kw):
     a=[f'{k}={v:.5g}' for k,v in {**cfg,**kw}.items()]
     return json.loads(subprocess.run(['nice','./solver/run',*a,f'stature={st}',f'seed={seed}',f'dx={dx}'],capture_output=True,text=True,timeout=300).stdout)
+def score(rs):
+    if not all(r['ok'] for r in rs):return None
+    j=[r['runback']+r['splashsleeve']+.3*r['front']+.15*r['deck']+200*max(0,r['lean']-.60)+400*max(0,.90-r['hit']) for r in rs]
+    return float(np.mean(j)+.5*max(j))
