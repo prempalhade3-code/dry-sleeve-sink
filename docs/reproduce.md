@@ -23,3 +23,21 @@ film/venv/bin/python solver/verify.py main     # also: pick, robust, res, ablate
 
 `search.py` appends to `results/search.jsonl`. Move the existing file away for a clean search.
 
+## film
+
+Use the finished frames:
+
+```bash
+./restore.sh render-frames
+film/compose.sh out.mp4
+```
+
+Or render them again:
+
+```bash
+./restore.sh simulation-frames geometry-meshes
+film/bl.sh film/shots.py 0 1080 1 100 film/render_final
+film/compose.sh out.mp4
+```
+
+`shots.py` takes first frame, last frame, step, resolution percentage and output folder, and skips frames that already exist. Expect 3 to 30 s per frame on an M2.
