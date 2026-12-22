@@ -15,3 +15,9 @@ def pluck(m,d=.7,br=.45):
     for s in range(p,n,p):
         e=min(p,n-s);q=y[s-p:s];y[s:s+e]=(k*(br*q+(1-br)*np.roll(q,1)))[:e]
     return y*np.exp(-np.arange(n)/SR*4.5)*env(n,.001,.03)
+def saw(f,t,det=(0,),h=24):
+    y=0
+    for c in det:
+        ff=f*2**(c/1200);ph=rng.uniform(0,6.28)
+        for k in range(1,min(h,int(9000/f))+1):y=y+np.sin(2*np.pi*ff*k*t+ph*k)/k
+    return y/len(det)
