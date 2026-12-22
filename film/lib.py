@@ -18,3 +18,9 @@ def nd(m,t,**k):
     return n
 def lk(m,a,b):m.node_tree.links.new(a,b)
 def bs(m):return m.node_tree.nodes['Principled BSDF']
+def emis(n,col,s=1,alpha=1):
+    m=bpy.data.materials.new(n);m.use_nodes=True;t=m.node_tree;t.nodes.clear();e=t.nodes.new('ShaderNodeEmission');e.inputs[0].default_value=(*col,1);e.inputs[1].default_value=s;o=t.nodes.new('ShaderNodeOutputMaterial')
+    if alpha<1:
+        x=t.nodes.new('ShaderNodeMixShader');x.inputs[0].default_value=alpha;tr=t.nodes.new('ShaderNodeBsdfTransparent');t.links.new(tr.outputs[0],x.inputs[1]);t.links.new(e.outputs[0],x.inputs[2]);t.links.new(x.outputs[0],o.inputs[0])
+    else:t.links.new(e.outputs[0],o.inputs[0])
+    return m
