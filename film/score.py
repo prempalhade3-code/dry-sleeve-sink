@@ -135,3 +135,4 @@ mix=mix[:N];mix=filt(mix,28,'high');pk=np.abs(mix).max();print('peak',pk);mix=np
 for a in range(0,45,3):print(a,round(20*np.log10(np.sqrt((mix[a*SR:(a+3)*SR]**2).mean())+1e-9),1),end=' | ')
 
 print()
+def db(x):return round(20*np.log10(np.sqrt((x**2).mean())+1e-6))
