@@ -5,3 +5,4 @@ def put(b,t,x,g=1,pan=0):
     i=int(t*SR);x=np.asarray(x);x=x if x.ndim==2 else np.stack([x*np.cos((pan+1)*np.pi/4),x*np.sin((pan+1)*np.pi/4)],1)*1.2
     if i<0:x=x[-i:];i=0
     n=min(len(x),len(B[b])-i);B[b][i:i+n]+=x[:n]*g
+def T(d):return np.arange(int(d*SR))/SR
