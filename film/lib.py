@@ -289,3 +289,14 @@ def bowl(n):
         d=open(f'film/sim/{n}.body','rb').read();nv,ni=np.frombuffer(d,np.int32,2);p=np.frombuffer(d,np.float32,nv*3,8).reshape(-1,3);nr=np.frombuffer(d,np.float32,nv*3,8+nv*12).reshape(-1,3);q=np.frombuffer(d,np.int32,ni,8+nv*24).reshape(-1,4)
         c,_=cavity(p.astype(float),_sp(n));ok=(c>-.0015)&(c<.0012)&(p[:,2]<-.0015);f=q[ok[q].all(1)];u,inv=np.unique(f,return_inverse=True);_BV[n]=(p[u].copy(),nr[u].copy(),inv.reshape(-1,4))
     return _BV[n]
+def _blur(a,s):
+    r=int(3*s+.5);k=np.exp(-.5*(np.arange(-r,r+1)/s)**2);k/=k.sum()
+    for ax in range(3):
+        o=np.zeros_like(a);n=a.shape[ax]
+        for i,w in enumerate(k):
+            j=i-r;sl=[slice(None)]*3;sr=[slice(None)]*3
+            if j>=0:sl[ax]=slice(j,None);sr[ax]=slice(0,n-j)
+            else:sl[ax]=slice(0,n+j);sr[ax]=slice(-j,None)
+            o[tuple(sl)]+=w*a[tuple(sr)]
+        a=o
+    return a
