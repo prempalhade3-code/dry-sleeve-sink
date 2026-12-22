@@ -136,3 +136,6 @@ for a in range(0,45,3):print(a,round(20*np.log10(np.sqrt((mix[a*SR:(a+3)*SR]**2)
 
 print()
 def db(x):return round(20*np.log10(np.sqrt((x**2).mean())+1e-6))
+print('sec mix mus fx wet vo')
+for a in range(45):
+    q=slice(a*SR,(a+1)*SR);print(a,db(mix[q]),db(mus[q]*.62),db(B['fx'][q]*.45),db(wet[q]*.38),db(B['vo'][q]*1.18),end=' | ' if a%4<3 else '\n')
