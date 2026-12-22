@@ -167,3 +167,31 @@ def s7a():
         for m,s,x in zip(Ms,Ss,(X0,-X0)):setwet(m,fr*1.2,gain=11);wmesh(surf2(s,int(fr),fr%1),'water'+s.n,loc=(x,0,H0));idle(m,k,head=(0,0,0))
         t=sm(0,66,k);setcam(c,mix((.25,2.35,1.78),(-.05,1.72,1.58),t),mix((0,.0,1.13),(0,.06,1.06),t),33,(0,.08,1.05),5,shake=.003,k=k);ANCH.update(L=(X0,.05,H0+.02),R=(-X0,.05,H0+.02))
     return f
+def s7b():
+    cycles(8,bounces=8,thr=.06);stage(.0,.30);bs(bpy.data.materials['stagef']).inputs['Roughness'].default_value=.55;world((.02,.028,.04),1);gl=mat('glass',(1,1,1),0,0,Transmission_Weight=1,IOR=1.47);bs(gl).inputs['Roughness'].default_value=.0;wt=mat('w2',(.55,.86,1.),0,0,Transmission_Weight=1,IOR=1.333);rd=mat('w3',(1.,.42,.30),0,0,Transmission_Weight=1,IOR=1.333);r=.009;H=.125;ink=mat('ink',(.9,.9,.9),.5);bs(ink).inputs['Emission Color'].default_value=(1,1,1,1);bs(ink).inputs['Emission Strength'].default_value=.5
+    ml=lambda v:v*1e-6/(math.pi*r*r);W=[]
+    for x,mt_,v in((.030,rd,22.7),(-.030,wt,8.1)):
+        import bmesh
+        prof=[(0,.004),(r+.0012,.004),(r+.0012,H),(r+.0004,H+.001),(r,H),(r,.006),(0,.006)];me=bpy.data.meshes.new('tube');bm=bmesh.new();N=96;rg=[[bm.verts.new((x+p*math.cos(2*math.pi*j/N),p*math.sin(2*math.pi*j/N),z)) for j in range(N)] if p else [bm.verts.new((x,0,z))] for p,z in prof]
+        for a,b in zip(rg,rg[1:]):
+            for j in range(N):
+                q=[a[j%len(a)],a[(j+1)%len(a)],b[(j+1)%len(b)],b[j%len(b)]];q=list(dict.fromkeys(q))
+                if len(q)>2:bm.faces.new(q)
+        bmesh.ops.recalc_face_normals(bm,faces=bm.faces[:]);bm.to_mesh(me);bm.free();[setattr(p,'use_smooth',True) for p in me.polygons];o=link(bpy.data.objects.new('tube',me));me.materials.append(gl);es=o.modifiers.new('e','EDGE_SPLIT');es.split_angle=.6
+        cyl('foot',(x,0,.002),.021,.004,gl,bev=.001)
+        for q in range(0,26):
+            z=.006+ml(q);w=.0085 if q%5==0 else .0045;P=[(x+(r+.00135)*math.sin(a),(r+.00135)*math.cos(a),z) for a in np.linspace(-w/r*.5-.5,w/r*.5-.5,9)];line([P],.00011 if q%5 else .00017,ink,'tick')
+            if q%5==0 and q:t=text(str(q),.0052,ink,.00005,0,'lab');a=-1.35;t.location=(x+(r+.0016)*math.sin(a+.12),(r+.0016)*math.cos(a+.12),z);t.rotation_euler=(math.pi/2,0,math.pi-(a+.12))
+        cy=cyl('wat',(x,0,.006),r-.00004,1,mt_,bev=0);W.append((cy,x,v))
+    area((.18,.22,.30),(0,0,.05),1.4,.16,(1,.95,.9));area((-.22,-.10,.22),(0,0,.05),1.6,.10,(.5,.8,1));area((.20,-.22,.18),(0,0,.05),1.2,.10,(1,.7,.45));area((.24,-.06,.07),(0,0,.06),.9,.02,(1,.75,.55),.22);area((-.24,-.06,.07),(0,0,.06),.9,.02,(.5,.8,1),.22);bs(rd).inputs['Emission Color'].default_value=(1,.10,.03,1);bs(rd).inputs['Emission Strength'].default_value=.55;bs(wt).inputs['Emission Color'].default_value=(.02,.6,1,1);bs(wt).inputs['Emission Strength'].default_value=.45;boxm('glowb',(-.5,-.62,-.02),(.5,-.60,.5),emis('gb',(.012,.035,.06),1),0);c=cam((0,0,1),(0,1,1),60)
+    g=random.Random(1)
+    def f(k):
+        X=[];R=[]
+        for cy,x,v in W:
+            q=v*sm(0,52,k)**.9 if k else .01;h=max(ml(q),.0002);cy.scale=(1,1,h);cy.location=(x,0,.006+h/2);ANCH['lev%d'%(0 if x>0 else 1)]=(x,0,.006+h);ANCH['q%d'%(0 if x>0 else 1)]=q
+            if k<50:
+                for j in range(5 if x>0 else 2):
+                    ph=((k*1.0+j*(5.2 if x>0 else 13))%26)/24;z=.17-4.9*(ph*.32)**2*1.0-.05*ph
+                    if z>.008+h:X.append((x+.0012*math.sin(j*3),.001*math.cos(j*2),z-H0));R.append(.0019)
+        wmesh(blobs(X or [(9,9,9)],R or [.001]));t=sm(0,78,k);a=math.radians(97-14*t);rr=.36-.03*t;setcam(c,(rr*math.cos(a),rr*math.sin(a),.085-.012*t),(0,0,.059),54,(0,.009,.06),9);ANCH['tubL']=(.030,0,0);ANCH['tubR']=(-.030,0,0)
+    return f
