@@ -198,3 +198,9 @@ def s7b():
 # ---- S8 glory, briefly
 def towelstand(x,y,z):
     br=bpy.data.materials['brass'];cyl('tsb',(x,y,z+.006),.045,.012,br);cyl('tsp',(x,y,z+.21),.0045,.41,br);torus('tsr',(x,y,z+.345),.072,.0042,br,(math.pi/2,0,.35))
+def s8a():
+    cycles(7,bounces=6,thr=.06);bathroom('optimal');m=man('optimal');bpy.data.objects['wallF'].visible_camera=False;setwet(m,gain=16);c=cam((0,0,1),(0,1,1),35);area((.40,.75,1.98),(0,-.1,1.55),4.5,.28,(1,.93,.85));S=Sim('optimal',.0016)
+    def f(k):
+        t=sm(2,18,k);cl=mix((.24,1.02,1.40),(.17,.86,1.50),sm(0,48,k));lk_=sm(20,32,k);idle(m,k,'wash','raise',t,head=(-.40*(1-lk_)*t+.05*lk_,-.05*lk_,-.05*lk_),smile=1.6*sm(26,38,k),brow=.5*sm(26,36,k),blink=max(0,1-abs(k-24)/2.4),eyes=cl if k>24 else None)
+        wmesh(surf2(S,150+k*2) if t<.02 else drips(m,k,5,12,vis=t));setcam(c,cl,mix((0,-.02,1.28),(0,-.05,1.43),sm(4,40,k)),mix((26,0,0),(30,0,0),sm(4,48,k))[0],(0,-.03,1.42),3.5,shake=.003,k=k)
+    return f
