@@ -7,3 +7,4 @@ bpy.ops.wm.open_mainfile(filepath=os.path.abspath('film/blend/char.blend'))
 G=json.load(open('film/geo.json'))[sink];H0=G['Hrim']
 rig=bpy.data.objects['Human.rig'];body=bpy.data.objects['Human'];suit=bpy.data.objects['male_elegantsuit01']
 up=lambda:bpy.context.view_layer.update()
+rb=lambda n:rig.data.bones[n]
