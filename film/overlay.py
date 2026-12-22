@@ -41,3 +41,9 @@ class O:
     def call(s,q,dx,dy,label,sub='',c=WH,al=1,u=1,z=34):
         a=s.p(q);b=(a[0]+dx*u,a[1]+dy*u);s.ring(a,8,c,2.4,al);s.line(a,b,c,2,al);x2=b[0]+(46 if dx>0 else -46)*u;s.line(b,(x2,b[1]),c,2,al);an='ls' if dx>0 else 'rs';x=x2+(12 if dx>0 else -12);s.t(x,b[1]+11,label,z,c,al*u,650,an)
         if sub:s.t(x,b[1]+42,sub,22,WH,.78*al*u,450,an)
+def scalebar(o,x,y,al):
+    st=[(0,(26,80,170)),(.45,(20,150,250)),(.9,(70,235,240)),(1.3,(255,220,110)),(1.9,(255,110,60))]
+    for i in range(300):
+        v=i/300*1.9;k=max(j for j in range(5) if st[j][0]<=v);k=min(k,3);u=(v-st[k][0])/(st[k+1][0]-st[k][0]);c=tuple(int(a+(b-a)*u) for a,b in zip(st[k][1],st[k+1][1]));o.d.rectangle([(x+i)*S,y*S,(x+i+1)*S,(y+10)*S],fill=(*c,int(255*al)))
+    o.t(x,y-12,'Water speed, m/s',21,WH,.85*al)
+    for v,l in((0,'0'),(1,'1.0'),(1.9,'1.9+')):o.t(x+v/1.9*300,y+36,l,20,WH,.8*al,an='ms')
