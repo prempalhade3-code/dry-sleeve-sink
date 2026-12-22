@@ -128,3 +128,9 @@ def cyl(n,l,r,h,m,rot=(0,0,0),v=64,bev=.002,r2=None):
     return o
 def torus(n,l,R_,r,m,rot=(0,0,0)):
     bpy.ops.mesh.primitive_torus_add(major_radius=R_,minor_radius=r,major_segments=96,minor_segments=20,location=l,rotation=rot);o=bpy.context.view_layer.objects.active;o.name=n;o.data.materials.append(m);[setattr(p,'use_smooth',True) for p in o.data.polygons];return o
+def tiles(n,col,col2,w=.07,h=.21,axis='XZ',rough=.12):
+    m=mat(n,col,rough,Coat_Weight=.5,Coat_Roughness=.05);t=nd(m,'ShaderNodeNewGeometry');s=nd(m,'ShaderNodeSeparateXYZ');lk(m,t.outputs[0],s.inputs[0]);c=nd(m,'ShaderNodeCombineXYZ')
+    a={'X':0,'Y':1,'Z':2};lk(m,s.outputs[a[axis[0]]],c.inputs[0]);lk(m,s.outputs[a[axis[1]]],c.inputs[1])
+    b=nd(m,'ShaderNodeTexBrick',offset=0.,squash=1.);lk(m,c.outputs[0],b.inputs[0]);b.inputs['Scale'].default_value=1;b.inputs['Brick Width'].default_value=w;b.inputs['Row Height'].default_value=h;b.inputs['Mortar Size'].default_value=.0022;b.inputs['Mortar Smooth'].default_value=.35
+    b.inputs[1].default_value=(*col,1);b.inputs[2].default_value=(*col2,1);b.inputs[3].default_value=(.45,.44,.41,1);lk(m,b.outputs[0],bs(m).inputs['Base Color'])
+    nz=nd(m,'ShaderNodeTexNoise',Scale=9.,Detail=2.);lk(m,c.outputs[0],nz.inputs[0]);bp1=nd(m,'ShaderNodeBump',Strength=.25,Distance=.004);lk(m,nz.outputs[0],bp1.inputs['Height']);bp=nd(m,'ShaderNodeBump',Strength=1.,Distance=.002,invert=True);lk(m,b.outputs[1],bp.inputs['Height']);lk(m,bp1.outputs[0],bp.inputs['Normal']);lk(m,bp.outputs[0],bs(m).inputs['Normal']);return m
