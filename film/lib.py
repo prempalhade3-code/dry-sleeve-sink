@@ -284,3 +284,8 @@ def surf2(S,f,sub=0.,keep=None):
     if len(out)==1:return out[0]
     return np.concatenate([out[0][0],out[1][0]]),np.concatenate([out[0][1],out[1][1]+len(out[0][0])])
 _BV={}
+def bowl(n):
+    if n not in _BV:
+        d=open(f'film/sim/{n}.body','rb').read();nv,ni=np.frombuffer(d,np.int32,2);p=np.frombuffer(d,np.float32,nv*3,8).reshape(-1,3);nr=np.frombuffer(d,np.float32,nv*3,8+nv*12).reshape(-1,3);q=np.frombuffer(d,np.int32,ni,8+nv*24).reshape(-1,4)
+        c,_=cavity(p.astype(float),_sp(n));ok=(c>-.0015)&(c<.0012)&(p[:,2]<-.0015);f=q[ok[q].all(1)];u,inv=np.unique(f,return_inverse=True);_BV[n]=(p[u].copy(),nr[u].copy(),inv.reshape(-1,4))
+    return _BV[n]
