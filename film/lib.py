@@ -16,3 +16,4 @@ def nd(m,t,**k):
         elif a in n.inputs:n.inputs[a].default_value=v
         else:setattr(n,a,v)
     return n
+def lk(m,a,b):m.node_tree.links.new(a,b)
