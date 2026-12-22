@@ -6,3 +6,4 @@ def put(b,t,x,g=1,pan=0):
     if i<0:x=x[-i:];i=0
     n=min(len(x),len(B[b])-i);B[b][i:i+n]+=x[:n]*g
 def T(d):return np.arange(int(d*SR))/SR
+def filt(x,f,k='low',o=2):return sosfilt(butter(o,np.array(f)/(SR/2),k,output='sos'),x,axis=0)
