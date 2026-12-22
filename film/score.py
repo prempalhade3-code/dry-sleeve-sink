@@ -40,3 +40,4 @@ def whoosh(d,up=True,lo=250,hi=6000):
     for k in range(K):
         f=lo*(hi/lo)**(k/(K-1));c=(k/(K-1)) if up else 1-k/(K-1);y+=filt(x,[f*.8,min(f*1.25,20000)],'band')*np.exp(-((u-c)/.13)**2)[:,None]
     return y*((u**1.6) if up else np.sin(np.pi*u)**.7)[:,None]*1.2
+def drip(f=900,g=1):t=T(.16);return np.sin(2*np.pi*(f*t+f*3.2*t*t*2.2))*np.exp(-t*34)*g+np.r_[filt(rng.normal(0,1,240),4000)*.3*np.linspace(1,0,240),np.zeros(len(t)-240)]
