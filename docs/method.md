@@ -1,2 +1,19 @@
 # method
 
+## fluid model
+
+Weakly compressible smoothed-particle hydrodynamics with density diffusion (delta-SPH), in [solver/sph.cpp](../solver/sph.cpp).
+
+| item | value |
+|---|---|
+| kernel | Wendland C2, h = 1.2 dx, support 2h |
+| equation of state | linear, numerical sound speed 20 m/s |
+| artificial viscosity | alpha = 0.05 |
+| density diffusion | delta = 0.1 |
+| surface tension | pairwise cohesion force, scaled to 0.072 N/m |
+| contact angle | about 53 degrees on skin, 37 degrees on glaze |
+| walls | signed-distance fields with half-space kernel integrals |
+| impact damping | quadratic, beta = 3 |
+
+The cohesion scale was calibrated against the period of an oscillating droplet. See [validation](validation.md).
+
