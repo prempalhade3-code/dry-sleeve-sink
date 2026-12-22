@@ -86,3 +86,6 @@ python3 -m http.server -d site 8000
 - The optimised basin is 70 mm longer front to back than the classic one.
 - The film's own runs use one posture and one seed per sink. There the reduction was about 45%. The 64% shown on screen is the study mean.
 
+## credits
+
+Written with Claude Opus 5.6 (Claude Code). Character assets come from the [MakeHuman](https://static.makehumancommunity.org/) system asset pack (CC0), assembled with the MPFB extension for Blender. Water surfaces use [pysplashsurf](https://github.com/InteractiveComputerGraphics/splashsurf). Narration is synthesised with [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M).
