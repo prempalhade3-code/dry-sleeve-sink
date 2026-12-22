@@ -78,3 +78,11 @@ This prints one JSON line. `runback` + `splashsleeve` is the sleeve water in mL 
 python3 -m http.server -d site 8000
 ```
 
+## limitations
+
+- Simulation only. The next step is a prototype and absorbent cuffs weighed before and after a wash.
+- Each run covers about two seconds of flow and is scaled to 20 s. Use the millilitres to compare sinks, not as absolute values.
+- Hands are held still. Rubbing and shaking would add water that no basin shape controls.
+- The optimised basin is 70 mm longer front to back than the classic one.
+- The film's own runs use one posture and one seed per sink. There the reduction was about 45%. The 64% shown on screen is the study mean.
+
