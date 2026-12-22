@@ -46,3 +46,9 @@ def s2a():
         fr=52+k*2.1;setwet(m,fr,gain=5);wmesh(surf2(S,int(fr),fr%1));idle(m,k,head=(-.02,0,0));t=sm(0,86,k)
         setcam(c,mix((.74,1.12,1.36),(.50,.88,1.26),t),mix((.0,.05,1.13),(.0,.10,1.06),t),27,(0,.06,1.05),3.2,shake=.004,k=k)
     return f
+def drips(m,k,seed=2,n=14,vis=1):
+    # drops leaving the fingertips under gravity
+    r=m['rig'];W=r.matrix_world;X=[];R=[];g=random.Random(seed);tips=[W@r.pose.bones[f'finger{i}-3.{s}'].tail for i in(2,3,4,5) for s in'LR']
+    for i in range(n):
+        T=g.uniform(14,30);ph=g.uniform(0,T);tt=((k+ph)%T)/24;p=tips[i%len(tips)]-V((0,0,.003));grow=min(tt/.25,1);z=0 if tt<.25 else 4.9*(tt-.25)**2;X.append(p-V((0,0,z+H0)));R.append(.0023*grow**.5*(1 if i<n*vis else 0))
+    return blobs(X,R)
