@@ -35,3 +35,17 @@ float32[ny*nz]  sample count, sum of vy, sum of vz, sum of pressure
 
 3 mm cells on the centre plane. Divide each sum by the count.
 
+## search.jsonl
+
+One design per line.
+
+| key | meaning |
+|---|---|
+| `phase` | `lhs` or `gen1` to `gen9` |
+| `seed` | random seed |
+| `cfg` | the 12 geometry parameters |
+| `J` | score, `null` if a user could not reach |
+| `r` | solver output for body heights 1.50, 1.67 and 1.85 m |
+
+Solver output, in mL per 20 s: `runback` and `splashsleeve` (sleeves), `front` (toward the user), `deck` (counter), `drain`. `hit` is the fraction of water that touched the hands.
+
