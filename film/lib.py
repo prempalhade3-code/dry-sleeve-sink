@@ -335,3 +335,5 @@ def surf2(S,f,sub=0.,mist=.10,arms=True,rr=1.45):
     if len(out)==1:return out[0]
     return np.concatenate([out[0][0],out[1][0]]),np.concatenate([out[0][1],out[1][1]+len(out[0][0])])
 
+# ---------- simulation-world kit
+def attr(m,n):return nd(m,'ShaderNodeAttribute',attribute_name=n)
