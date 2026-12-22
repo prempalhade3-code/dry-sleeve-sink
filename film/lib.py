@@ -24,3 +24,10 @@ def emis(n,col,s=1,alpha=1):
         x=t.nodes.new('ShaderNodeMixShader');x.inputs[0].default_value=alpha;tr=t.nodes.new('ShaderNodeBsdfTransparent');t.links.new(tr.outputs[0],x.inputs[1]);t.links.new(e.outputs[0],x.inputs[2]);t.links.new(x.outputs[0],o.inputs[0])
     else:t.links.new(e.outputs[0],o.inputs[0])
     return m
+def fmesh(path,name,m=None):
+    d=open(path,'rb').read();nv,ni=np.frombuffer(d,np.int32,2);p=np.frombuffer(d,np.float32,nv*3,8).reshape(-1,3);nr=np.frombuffer(d,np.float32,nv*3,8+nv*12).reshape(-1,3);i=np.frombuffer(d,np.int32,ni,8+nv*24)
+    me=bpy.data.meshes.new(name);me.vertices.add(nv);me.vertices.foreach_set('co',p.ravel());me.loops.add(ni);me.loops.foreach_set('vertex_index',i);k=ni//4;me.polygons.add(k);me.polygons.foreach_set('loop_start',np.arange(k)*4);me.update(calc_edges=True)
+    me.polygons.foreach_set('use_smooth',np.ones(k,bool));me.normals_split_custom_set_from_vertices(nr)
+    o=link(bpy.data.objects.new(name,me))
+    if m:me.materials.append(m)
+    return o
