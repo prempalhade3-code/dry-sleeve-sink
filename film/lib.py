@@ -111,3 +111,11 @@ def dress():
     if ol:lk(m,ol[0].from_socket,bp.inputs['Normal'])
     lk(m,bp.outputs[0],b.inputs['Normal'])
     mr=nd(m,'ShaderNodeMapRange');mr.inputs[3].default_value=.85;mr.inputs[4].default_value=.28;lk(m,wet.outputs[2],mr.inputs[0]);lk(m,mr.outputs[0],b.inputs['Roughness']);b.inputs['Sheen Weight'].default_value=.06;b.inputs['Specular IOR Level'].default_value=.3
+def boxm(n,lo,hi,m,bev=.004,seg=3):
+    c=[(a+b)/2 for a,b in zip(lo,hi)];bpy.ops.mesh.primitive_cube_add(size=1,location=c);o=bpy.context.view_layer.objects.active;o.name=n;o.scale=[b-a for a,b in zip(lo,hi)]
+    bpy.ops.object.select_all(action='DESELECT');o.select_set(True);bpy.ops.object.transform_apply(location=False,scale=True,rotation=False);o.data.materials.append(m)
+    if bev:
+        b=o.modifiers.new('b','BEVEL');b.width=bev;b.segments=seg;b.harden_normals=False
+        for p in o.data.polygons:p.use_smooth=True
+        w=o.modifiers.new('w','WEIGHTED_NORMAL')
+    return o
