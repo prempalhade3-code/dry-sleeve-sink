@@ -61,3 +61,29 @@ struct Sink{
 
 struct Arm{V3 S,E,W,H,u,hu,l,w;float side,zoff;};   // shoulder, elbow, wrist, hand centre
 struct Pose{Arm arm[2];float pitch,gap,lean;bool ok;};
+inline Pose solvePose(const Sink&s,float stature,float shift=0,float gap0=.085f){
+  Pose best;best.ok=false;
+  for(float ab=.35f;ab<2.6f;ab+=.45f)for(float g=gap0;g>=.029f;g-=.01f){
+    // hands sit on the falling stream, not on the outlet axis
+    float U=s.Q/(M_PI*s.d*s.d/4),vz=U*cosf(s.alpha),drop=g+.036f,tt=(-vz+sqrtf(vz*vz+2*9.81f*drop))/9.81f;
+    V3 hc=s.outlet()+V3{0,U*sinf(s.alpha)*tt,-drop};hc.y-=shift;
+    Pose P;P.gap=g;P.ok=true;
+    for(int k=0;k<2;k++){Arm&A=P.arm[k];A.side=k?-1:1;A.zoff=k?-.0165f:.0165f;
+      float L1=.186f*stature,L2=.146f*stature+.052f,hip=.53f*stature,tr=.288f*stature;
+      V3 H=hc+V3{0,0,A.zoff};float lean=.09f;V3 S;float D;
+      for(;;lean+=.01f){S={A.side*.120f*stature,-.13f+tr*sinf(lean),hip+tr*cosf(lean)-s.Hrim};D=len(H-S);if(D<.965f*(L1+L2)||lean>1.0f)break;}
+      if(lean>1.0f){P.ok=false;}
+      P.lean=lean;D=std::max(D,fabsf(L1-L2)+.02f);D=std::min(D,.999f*(L1+L2));
+      V3 e=norm(H-S);float aa=(L1*L1-L2*L2+D*D)/(2*D),hh=sqrtf(std::max(L1*L1-aa*aa,0.f));
+      V3 pole=norm(V3{A.side*ab,-.25f,-1});V3 pd=norm(pole-e*dot(pole,e));
+      A.S=S;A.H=H;A.E=S+e*aa+pd*hh;A.u=norm(H-A.E);
+      A.W=H-A.u*.052f;A.l=norm(cross(A.u,V3{0,0,1}));A.w=cross(A.l,A.u);
+      float t=.17f;A.hu=norm(A.u*cosf(t)-A.w*sinf(t));            // neutral wrist, hand drooping 10 deg
+      if(asinf(A.u.z)*57.3f<-75)P.ok=false;
+      for(float q=0;q<=1;q+=.02f){V3 c=A.W+(A.E-A.W)*q;float r=.024f+.016f*q;     // forearm must clear the front rim
+        if(c.y<s.m+.05f&&c.y>-.01f&&c.z-r<s.ztop(c.x,c.y)+.010f)P.ok=false;}
+    }
+    P.pitch=-asinf(P.arm[0].u.z)*57.2958f;     // + : forearm falls toward the hand
+    V3 hb=P.arm[1].H;if(s.F(hb-V3{0,0,.045f})>0)P.ok=false;   // knuckles clear the bowl
+    if(P.ok)return P;best=P;best.ok=false;}
+  return best;}
