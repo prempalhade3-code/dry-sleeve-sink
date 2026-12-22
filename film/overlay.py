@@ -14,3 +14,4 @@ def font(z,w=500,mono=False):
     return _f[k]
 WH=(240,247,250);CY=(94,220,255);RD=(255,92,60);AM=(255,178,80);GR=(120,235,190)
 def e(a,b,x):t=min(max((x-a)/(b-a),0),1);return t*t*(3-2*t)
+def win(a,b,x,i=5,o=5):return e(a,a+i,x)*(1-e(b-o,b,x))
