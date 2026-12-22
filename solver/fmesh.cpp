@@ -15,3 +15,9 @@ void mesh(string out,Fn f,V3 lo,V3 hi,float d){Grid g;g.o=lo;g.dx=d;g.nx=ceilf((
  for(int k=1;k<Z-1;k++)for(int j=1;j<Y-1;j++)for(int i=1;i<X-1;i++){bool s=at(i,j,k)<0;
   if(s!=(at(i+1,j,k)<0))quad(I(i,j-1,k-1),I(i,j,k-1),I(i,j,k),I(i,j-1,k),!s);if(s!=(at(i,j+1,k)<0))quad(I(i-1,j,k-1),I(i,j,k-1),I(i,j,k),I(i-1,j,k),s);if(s!=(at(i,j,k+1)<0))quad(I(i-1,j-1,k),I(i,j-1,k),I(i,j,k),I(i-1,j,k),!s);}
  FILE*o=fopen(out.c_str(),"wb");int h[2]={(int)P.size(),(int)Q.size()};fwrite(h,4,2,o);fwrite(P.data(),12,P.size(),o);fwrite(N.data(),12,N.size(),o);fwrite(Q.data(),4,Q.size(),o);fclose(o);}
+int main(int c,char**v){P p;string out;for(int i=1;i<c;i++){string s=v[i];auto e=s.find('=');if(s.substr(0,e)=="out")out=s.substr(e+1);else p[s.substr(0,e)]=atof(s.substr(e+1).c_str());}
+ Sink K(p);float d=(p.count("res")?p["res"]:2)*1e-3;float W=K.a+K.m+.01f,Y=2*(K.b+K.m)+.01f;Pose Q=solvePose(K,p.count("stature")?p["stature"]:1.72);
+ mesh(out+".body",[&](V3 x){return K.body(x);},{-W,-.01f,-K.D-.02f},{W,Y,.012f},d);
+ if(!p.count("nospout"))mesh(out+".spout",[&](V3 x){return K.spout(x);},{-.032f,K.reach-.05f,-.008f},{.032f,Y+.12f,K.Ho+.24f},d*.55f);
+ V3 o=K.outlet(),j=K.jet();printf("{\"ok\":%d,\"pitch\":%f,\"gap\":%f,\"lean\":%f,\"a\":%f,\"b\":%f,\"m\":%f,\"D\":%f,\"Hrim\":%f,\"yc\":%f,\"o\":[%f,%f,%f],\"j\":[%f,%f,%f],\"arm\":[",Q.ok,Q.pitch,Q.gap,Q.lean,K.a,K.b,K.m,K.D,K.Hrim,K.yc,o.x,o.y,o.z,j.x,j.y,j.z);
+ for(int k=0;k<2;k++){printf("%s{",k?",":"");const Arm&A=Q.arm[k];const char*nm[]={"S","E","W","H","u","hu"};V3 vv[]={A.S,A.E,A.W,A.H,A.u,A.hu};for(int q=0;q<6;q++)printf("%s\"%s\":[%f,%f,%f]",q?",":"",nm[q],vv[q].x,vv[q].y,vv[q].z);printf("}");}puts("]}");}
