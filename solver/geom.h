@@ -20,3 +20,41 @@ inline float clampf(float v,float a,float b){return std::min(std::max(v,a),b);}
 inline float sstep(float a,float b,float x){float t=clampf((x-a)/(b-a),0,1);return t*t*(3-2*t);}
 inline float smin(float a,float b,float k){float h=std::max(k-fabsf(a-b),0.f)/k;return std::min(a,b)-h*h*k*.25f;}
 inline float smax(float a,float b,float k){return -smin(-a,-b,k);}
+typedef std::map<std::string,double> P;
+
+struct Sink{
+  float Ho,reach,alpha,d,Q,a,b,m,D,n,p,q,yd,lip,fd,Hrim,yc;
+  Sink(){}
+  Sink(P&c){auto g=[&](const char*k,double v){return (float)(c.count(k)?c[k]:v);};
+    Ho=g("Ho",.11);reach=g("reach",.2);alpha=g("alpha",0)*M_PI/180;d=g("d",.012);Q=g("Q",1e-4);
+    a=g("a",.23);b=g("b",.17);m=g("m",.045);D=g("D",.15);n=g("n",2.3);p=g("p",2);q=g("q",3);
+    yd=g("yd",0);lip=g("lip",0);fd=g("fd",0);Hrim=g("Hrim",.85);yc=m+b;}
+  V3 outlet()const{return{0,reach,Ho};}
+  V3 jet()const{return{0,sinf(alpha),-cosf(alpha)};}
+  float ztop(float x,float y)const{return -fd*(1-sstep(m,m+.12f,y))*(1-sstep(.13f,.21f,fabsf(x)));}
+  float F(V3 v)const{float t=std::max(-v.z/D,0.f),k=v.z<0?-v.z/D:0;
+    float cy=yc+yd*b*k;float s=powf(powf(fabsf(v.x)/a,n)+powf(fabsf(v.y-cy)/b,n)+1e-9f,1/n);
+    s/=1-lip*expf(-(k/.14f)*(k/.14f));
+    return powf(s,q)+powf(t,p)-1;}
+  float cavity(V3 v)const{const float e=5e-4f;float f=F(v);
+    V3 g{F({v.x+e,v.y,v.z})-F({v.x-e,v.y,v.z}),F({v.x,v.y+e,v.z})-F({v.x,v.y-e,v.z}),F({v.x,v.y,v.z+e})-F({v.x,v.y,v.z-e})};
+    float G=len(g)/(2*e);return clampf(f/std::max(G,1.5f),-.06f,.06f);}
+  float body(V3 v)const{float c=cavity(v),zt=ztop(v.x,v.y);
+    float shell=smax(c-.011f,v.z-zt,.004f);
+    float qx=fabsf(v.x)-(a+m-.03f),qy=fabsf(v.y-yc)-(b+m-.03f);
+    float r=sqrtf(std::max(qx,0.f)*std::max(qx,0.f)+std::max(qy,0.f)*std::max(qy,0.f))+std::min(std::max(qx,qy),0.f)-.03f;
+    float deck=smax(r,fabsf(v.z-zt+.009f)-.009f,.006f);
+    return smax(smin(shell,deck,.012f),-c,.009f);}
+  // spout: tube along a cubic bezier rising behind the basin and arriving along the jet axis
+  V3 bez(float t)const{V3 o=outlet(),j=jet();V3 base{0,2*b+2*m-.028f,0};
+    float up=std::max(Ho*1.15f,.09f)+.07f*std::max(0.f,(float)sin(alpha))*2;
+    V3 c1=base+V3{0,0,up*1.25f},c2=o-j*(up*.95f);float u=1-t;
+    return base*(u*u*u)+c1*(3*u*u*t)+c2*(3*u*t*t)+o*(t*t*t);}
+  float spout(V3 v)const{float best=1;V3 pr=bez(0);for(int i=1;i<=40;i++){V3 c=bez(i/40.f),ab=c-pr;float h=clampf(dot(v-pr,ab)/dot(ab,ab),0,1);
+      best=std::min(best,len(v-(pr+ab*h)));pr=c;}
+    float r=d*.5f+.0045f;float tube=best-r;V3 o=outlet();float cut=len(v-o)<d+.012f?dot(v-o,jet()):-1.f;
+    V3 rel=v-o;float ax=dot(rel,jet());float bore=len(rel-jet()*ax)-d*.5f;
+    float s=smax(tube,cut,.002f);s=smax(s,-std::max(bore,-ax-.012f),.001f);
+    V3 bs=bez(0);float rr=hypotf(v.x-bs.x,v.y-bs.y)-.024f;float fl=smax(rr,fabsf(v.z-.004f)-.004f,.003f);
+    return smin(s,fl,.008f);}
+};
