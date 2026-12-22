@@ -25,3 +25,7 @@ for n in('classic','optimal'):
 print('particle ids',len(fate))
 L=[json.loads(l) for l in open('results/search.jsonl')];print('search rows',len(L),L[0].keys());os.makedirs('film/sim/grid',exist_ok=True);os.makedirs('film/sim/morph',exist_ok=True)
 json.dump([dict(J=r['J'],cfg=r['cfg']) for r in L],open('film/grid.json','w'))
+def g(a):
+    i,c=a;subprocess.run(['nice','solver/fmesh',f'out=film/sim/grid/{i}','res=6']+[f'{k}={v}' for k,v in c.items()],capture_output=True)
+with ThreadPoolExecutor(4) as e:list(e.map(g,[(i,r['cfg']) for i,r in enumerate(L)]))
+D=json.load(open('film/designs.json'));A=dict(D['classic']);B=D['optimal'];NM=48
