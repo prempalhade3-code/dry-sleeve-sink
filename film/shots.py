@@ -155,3 +155,15 @@ def s6():
         else:points(np.array([[9,9,9]]),np.array([[0,0,0]]),.001)
         u=k/162;a=math.radians(-34+38*sm(0,60,k)+22*sm(88,162,k));rr=.98-.06*sm(0,60,k)+.02*sm(90,162,k);setcam(c,(rr*math.cos(a),.22+rr*math.sin(a),1.12-.10*sm(0,60,k)+.10*sm(90,162,k)),(0,.225,.86+.05*sm(90,120,k)),36,shake=.0015,k=k)
     return f
+# ---- S7 the proof
+def s7a():
+    cycles(7,bounces=6,thr=.06);stage(True,.35);porcelain();chrome();X0=.46;Ms=[];Ss=[]
+    for n,x in(('classic',X0),('optimal',-X0)):     # +x is screen left from the mirror side
+        for o in sink(n,H0):o.location.x+=x
+        pedestal(n,x);m=man(n,hairn=6000);shiftx(m,x);Ms.append(m);Ss.append(Sim(n,.0016))
+    rig_light(1.5);area((0,1.9,2.3),(0,0,1.1),45,1.2,(1,.96,.92));c=cam((0,0,1),(0,1,1),35)
+    def f(k):
+        fr=60+k*2.4
+        for m,s,x in zip(Ms,Ss,(X0,-X0)):setwet(m,fr*1.2,gain=11);wmesh(surf2(s,int(fr),fr%1),'water'+s.n,loc=(x,0,H0));idle(m,k,head=(0,0,0))
+        t=sm(0,66,k);setcam(c,mix((.25,2.35,1.78),(-.05,1.72,1.58),t),mix((0,.0,1.13),(0,.06,1.06),t),33,(0,.08,1.05),5,shake=.003,k=k);ANCH.update(L=(X0,.05,H0+.02),R=(-X0,.05,H0+.02))
+    return f
