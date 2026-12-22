@@ -341,3 +341,12 @@ def pmat(s=1.0):
     m=bpy.data.materials.get('pcl')
     if m:return m
     m=bpy.data.materials.new('pcl');m.use_nodes=True;t=m.node_tree;t.nodes.clear();a=attr(m,'col');e=t.nodes.new('ShaderNodeEmission');e.inputs[1].default_value=s;d=t.nodes.new('ShaderNodeBsdfDiffuse');x=t.nodes.new('ShaderNodeAddShader');o=t.nodes.new('ShaderNodeOutputMaterial');lk(m,a.outputs[0],e.inputs[0]);lk(m,a.outputs[0],d.inputs[0]);lk(m,e.outputs[0],x.inputs[0]);lk(m,d.outputs[0],x.inputs[1]);lk(m,x.outputs[0],o.inputs[0]);return m
+def points(X,col,r,name='pts',loc=(0,0,H0),m=None):
+    o=bpy.data.objects.get(name);p=bpy.data.pointclouds.new(name);n=len(X);p.resize(n)
+    def at(k,t,v,f):
+        a=p.attributes.get(k) or p.attributes.new(k,t,'POINT');a.data.foreach_set(f,np.asarray(v,np.float32).ravel())
+    at('position','FLOAT_VECTOR',X,'vector');at('radius','FLOAT',np.broadcast_to(r,(n,)),'value');at('col','FLOAT_COLOR',np.c_[col,np.ones(n)],'color');p.materials.append(m or pmat());p.update_tag()
+    if o:old=o.data;o.data=p;bpy.data.pointclouds.remove(old)
+    else:o=link(bpy.data.objects.new(name,p));o.location=loc
+    return o
+STOPS=np.array([[0,.01,.05,.35],[.45,.0,.30,.95],[.9,.05,.85,.90],[1.3,1.,.72,.12],[1.9,1.,.16,.03]])
