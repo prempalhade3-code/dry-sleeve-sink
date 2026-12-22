@@ -39,3 +39,10 @@ character  arm sdf    1.6 mm sph   impacts    cycles      labels, sound, encode
 | 970-1017 | `s8a` | the optimised basin in use |
 | 1018-1079 | `s8b` | the empty towel ring |
 
+## notes
+
+- **water in the realistic shots.** At this resolution the solver breaks bowl water into finer mist than a real tap. `surf2` merges about 90% of the fine in-bowl mist into the wall film. The engineering shots show the particles unmodified.
+- **wet sleeves.** Patches are placed at the recorded impact points. The same rule is used for both basins.
+- **playback speed.** The classic section plays about 3.4x slower than real time and the optimised section close to real time.
+- **memory.** One render process at a time on 8 GB. A second one runs out of GPU memory.
+- **frame 760.** The figure is faded in by rendering frames 760-773 with and without it. See [fade.py](../film/fade.py).
