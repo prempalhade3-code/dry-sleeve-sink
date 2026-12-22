@@ -106,3 +106,15 @@ inline float handSDF(const Arm&A,V3 v){
 const float CUFF=.080f,SLEEVE=.006f;
 inline float armCoord(const Arm&A,V3 v){return dot(A.W-v,A.u);} // distance up the arm from the wrist crease
 inline float armSDF(const Pose&P,V3 v){return std::min(handSDF(P.arm[0],v),handSDF(P.arm[1],v));}
+
+struct Grid{V3 o;float dx;int nx,ny,nz;std::vector<float>f;
+  void build(V3 lo,V3 hi,float d,std::function<float(V3)>fn){o=lo;dx=d;nx=ceilf((hi.x-lo.x)/d)+1;ny=ceilf((hi.y-lo.y)/d)+1;nz=ceilf((hi.z-lo.z)/d)+1;f.resize((size_t)nx*ny*nz);
+    for(int k=0;k<nz;k++)for(int j=0;j<ny;j++)for(int i=0;i<nx;i++)f[((size_t)k*ny+j)*nx+i]=fn({lo.x+i*d,lo.y+j*d,lo.z+k*d});}
+  inline float at(V3 p,V3*g)const{float x=(p.x-o.x)/dx,y=(p.y-o.y)/dx,z=(p.z-o.z)/dx;
+    x=clampf(x,0,nx-1.001f);y=clampf(y,0,ny-1.001f);z=clampf(z,0,nz-1.001f);int i=x,j=y,k=z;x-=i;y-=j;z-=k;
+    const float*q=&f[((size_t)k*ny+j)*nx+i];int Y=nx,Z=nx*ny;
+    float a=q[0],b=q[1],c=q[Y],d=q[Y+1],e=q[Z],f1=q[Z+1],g1=q[Z+Y],h=q[Z+Y+1];
+    float l0=a+(b-a)*x,l1=c+(d-c)*x,l2=e+(f1-e)*x,l3=g1+(h-g1)*x;float m0=l0+(l1-l0)*y,m1=l2+(l3-l2)*y;
+    if(g){g->z=m1-m0;g->y=(l1-l0)*(1-z)+(l3-l2)*z;float d0=b-a,d1=d-c,d2=f1-e,d3=h-g1;g->x=(d0+(d1-d0)*y)*(1-z)+(d2+(d3-d2)*y)*z;*g=norm(*g);}
+    return m0+(m1-m0)*z;}
+};
