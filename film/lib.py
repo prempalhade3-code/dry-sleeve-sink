@@ -308,3 +308,13 @@ def filmsheet(n,X,dx,sig=.0032,gain=1.15,mn=.00009):
         o=np.array([a&1,a>>1&1,a>>2]);w=np.prod(np.where(o,t,1-t),1);h=h+w*g[tuple((b+o).T)]
     h=h*sig*math.sqrt(2*math.pi)*gain;f=q[(h[q]>mn).all(1)];us,inv=np.unique(f,return_inverse=True);inv=inv.reshape(-1,4);v=p[us]+nr[us]*(h[us]-mn*.8)[:,None]
     return v.astype(np.float32),np.concatenate([inv[:,[0,1,2]],inv[:,[0,2,3]]]).astype(np.int32)
+def surf2(S,f,sub=0.,keep=None):
+    P,_=S.raw(f);X=P[:,:3]+P[:,3:6]*(sub/96.)
+    if keep is not None:X=X[keep(X)]
+    if len(X)<40:return None
+    d=_sp(S.n);c,g=cavity(X.astype(np.float64),d);film=(c>-.0105)&(X[:,2]<-.006)&((P if keep is None else P[keep(P[:,:3]+P[:,3:6]*(sub/96.))])[:,3:6]*g).sum(1).__gt__(-.55);out=[]
+    if film.sum()>40:out.append(filmsheet(S.n,X[film]-g[film]*c[film][:,None],S.dx))
+    if (~film).sum()>40:out.append(_rec(X[~film],S.dx/2*1.45,2.,16))
+    if len(out)==1:return out[0]
+    return np.concatenate([out[0][0],out[1][0]]),np.concatenate([out[0][1],out[1][1]+len(out[0][0])])
+_AR={}
