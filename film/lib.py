@@ -45,3 +45,7 @@ def sink(n,z=0):
     for o in(a,b):o.location.z=z
     return a,b,d
 DR={'classic':0,'optimal':.18*.205,'reject':-.0556*.1643}
+def area(l,t,e,s,col=(1,1,1),sy=None,vis=False):
+    d=bpy.data.lights.new('area','AREA');d.energy=e;d.size=s;d.color=col
+    if sy:d.shape='RECTANGLE';d.size_y=sy
+    o=link(bpy.data.objects.new('area',d));look(o,l,t);o.visible_camera=vis;return o
