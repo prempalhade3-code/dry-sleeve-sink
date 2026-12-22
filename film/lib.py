@@ -399,3 +399,4 @@ FONT='/Applications/Blender.app/Contents/Resources/5.3/datafiles/fonts/Inter.wof
 def text(t,size,m,ext=.01,bev=.001,name='txt'):
     c=bpy.data.curves.new(name,'FONT');c.body=t;c.size=size;c.extrude=ext;c.bevel_depth=bev;c.align_x='CENTER';c.align_y='CENTER';c.font=bpy.data.fonts.load(FONT,check_existing=True);c.materials.append(m);return link(bpy.data.objects.new(name,c))
 def sm(a,b,x):t=min(max((x-a)/(b-a),0),1);return t*t*(3-2*t)
+def mix(a,b,t):return V(a)*(1-t)+V(b)*t
