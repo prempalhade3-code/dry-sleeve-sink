@@ -27,3 +27,8 @@ The optimised basin had the least sleeve water in every check below.
 
 Sources: [robust.json](../results/robust.json), [res.json](../results/res.json), [drain.json](../results/drain.json).
 
+## what remains uncertain
+
+- Real films on skin are thinner than the particles. Run-up and fine mist are approximate.
+- Impact damping was tuned so that a stream on a flat plate barely splatters. Real splash depends on surface finish and soap.
+- The three conventional sinks are representative shapes, not measurements of particular products.
