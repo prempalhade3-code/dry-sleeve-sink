@@ -374,3 +374,11 @@ def holoman(M_,**k):
                 for s in o.material_slots:s.material=a if n in('male_elegantsuit01','suit') else b
             else:o.hide_render=True
     if M_.get('hair'):M_['hair'].hide_render=True
+def stage(floor=True,grid=.5):
+    world((.012,.018,.028),1);m=mat('stagef',(.006,.009,.014),.22);g=nd(m,'ShaderNodeNewGeometry');s=nd(m,'ShaderNodeSeparateXYZ');lk(m,g.outputs[0],s.inputs[0]);mx=None
+    for ax in(0,1):
+        a=nd(m,'ShaderNodeMath',operation='MULTIPLY');a.inputs[1].default_value=10;lk(m,s.outputs[ax],a.inputs[0]);f=nd(m,'ShaderNodeMath',operation='PINGPONG');f.inputs[1].default_value=.5;lk(m,a.outputs[0],f.inputs[0]);l=nd(m,'ShaderNodeMath',operation='LESS_THAN');l.inputs[1].default_value=.008;lk(m,f.outputs[0],l.inputs[0])
+        if mx is None:mx=l
+        else:q=nd(m,'ShaderNodeMath',operation='MAXIMUM');lk(m,mx.outputs[0],q.inputs[0]);lk(m,l.outputs[0],q.inputs[1]);mx=q
+    ln=nd(m,'ShaderNodeVectorMath',operation='LENGTH');lk(m,g.outputs[0],ln.inputs[0]);mr=nd(m,'ShaderNodeMapRange');mr.inputs[1].default_value=.8;mr.inputs[2].default_value=4.;mr.inputs[3].default_value=grid;mr.inputs[4].default_value=0;lk(m,ln.outputs['Value'],mr.inputs[0]);ml=nd(m,'ShaderNodeMath',operation='MULTIPLY');lk(m,mx.outputs[0],ml.inputs[0]);lk(m,mr.outputs[0],ml.inputs[1]);bs(m).inputs['Emission Color'].default_value=(.05,.40,.65,1);lk(m,ml.outputs[0],bs(m).inputs['Emission Strength'])
+    if floor is not False:bpy.ops.mesh.primitive_plane_add(size=30,location=(0,0,floor if floor is not True else 0));o=bpy.context.view_layer.objects.active;o.name='stagef';o.data.materials.append(m);return o
