@@ -36,3 +36,17 @@ Each particle is removed and counted when it meets one of these conditions.
 
 A particle counts as run-up if it touched the arm within the last 0.15 s before reaching the cuff.
 
+## objective
+
+For each of three body heights (1.50, 1.67 and 1.85 m), in mL per 20 s:
+
+```
+j = sleeve + 0.3 front + 0.15 counter
+    + 200 max(0, lean - 0.60)
+    + 400 max(0, 0.90 - wetted fraction)
+
+score = mean(j) + 0.5 max(j)
+```
+
+The last term matters. An earlier search was discarded because its winner kept sleeves dry partly by missing the hands. That design is kept as `reject` in [film/designs.json](../film/designs.json) and appears in the film.
+
