@@ -34,3 +34,6 @@ def fmesh(path,name,m=None):
 def porcelain():
     m=mat('porcelain',(.86,.87,.86),.07,0,Coat_Weight=.6,Coat_Roughness=.02,Subsurface_Weight=.04,Subsurface_Scale=.01);return m
 def chrome():return mat('chrome',(.86,.87,.88),.045,1)
+def glassw():
+    m=mat('water',(1,1,1),0,0,Transmission_Weight=1,IOR=1.333);p=nd(m,'ShaderNodeLightPath');t=nd(m,'ShaderNodeBsdfTransparent');t.inputs[0].default_value=(.97,.985,.985,1);x=nd(m,'ShaderNodeMixShader');a=nd(m,'ShaderNodeMath',operation='MAXIMUM')
+    lk(m,p.outputs['Is Shadow Ray'],a.inputs[0]);lk(m,p.outputs['Is Diffuse Ray'],a.inputs[1]);lk(m,a.outputs[0],x.inputs[0]);lk(m,bs(m).outputs[0],x.inputs[1]);lk(m,t.outputs[0],x.inputs[2]);lk(m,x.outputs[0],m.node_tree.nodes['Material Output'].inputs[0]);return m
