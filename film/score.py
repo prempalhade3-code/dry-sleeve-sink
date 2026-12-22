@@ -71,3 +71,22 @@ put('fx',F(250)-.02,boom(1.2),.35);put('wet',F(250),bell(86,2.4),.55);t=T(2.6);p
 put('fx',F(262),whoosh(2.1,True,160,9000),.75)
 for i in range(38):tt=F(264)+2.05*(i/38)**.62;put('wet',tt,blip(hz(74+[0,3,5,7,10,12][i%6]+12*(i%3==0)),.09),1,rng.uniform(-.8,.8))
 put('fx',F(312)-.01,boom(2.4),.80)
+# ---- 4..5 electronic groove
+def groove(t0,beats,bl,bass,lv,arp,hats=True,clp=True,ac=2600):
+    for b in range(beats):
+        tt=t0+b*bl;put('mus',tt,kick(),.62*lv)
+        if clp and b%2==1:put('mus',tt,clap(),.26*lv);put('wet',tt,clap(),.08)
+        r=bass[(b//2)%len(bass)]
+        for s in range(4):
+            u=tt+s*bl/4
+            if s:put('mus',u,sub(r,bl/4*.85),.34*lv)
+            if hats:put('mus',u,hat(.03 if s!=2 else .09),(.24 if s==2 else .12)*lv,.3*(-1)**s)
+            if arp:m=r+24+arp[(b*4+s)%len(arp)];x=filt(saw(hz(m),T(bl/4*.95),(-6,6),14),ac)*env(int(bl/4*.95*SR),.003,.05);put('mus',u,x,.085*lv,.55*(-1)**(b+s));put('wet',u,x,.028*lv)
+groove(13.0,12,6.17/12,[38,38,34,36,38,33],.62,[0,7,12,15,12,7,3,7],hats=True,clp=False,ac=1500)
+put('mus',13.0,pad([50,57,62],3.2,.4,.5,900));put('mus',16.1,pad([46,53,62],3.1,.3,.4,1200))
+put('fx',F(312)+.05,stream(6.0,.4,.4),.07);put('fx',F(374),servo(.5,180,90),.5);put('fx',F(376),boom(1.0),.40)
+for i in range(13):put('fx',F(382)+i*.21+rng.uniform(0,.08),splat()[:9000],.10,rng.uniform(-.7,.7))
+put('fx',18.2,whoosh(.98,True,300,9000),.5);put('fx',F(460),boom(1.4),.5)
+groove(F(460),6,.5,[38,41,36],.95,[0,7,12,14,15,14,12,7],ac=3400);put('mus',F(460),pad([50,57,65],3.0,.05,.3,2400))
+for i in range(64):tt=F(461)+1.95*(i/64)**.8;put('fx',tt,blip(500+i*19,.10),.8,np.sin(i*.9)*.8)
+put('wet',F(508),bell(81,1.8),.5);put('wet',F(508)+.08,bell(86,1.8),.45);put('fx',F(504),servo(.7,120,260),.4)
