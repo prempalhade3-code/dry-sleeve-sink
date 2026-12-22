@@ -119,3 +119,10 @@ def boxm(n,lo,hi,m,bev=.004,seg=3):
         for p in o.data.polygons:p.use_smooth=True
         w=o.modifiers.new('w','WEIGHTED_NORMAL')
     return o
+def cyl(n,l,r,h,m,rot=(0,0,0),v=64,bev=.002,r2=None):
+    if r2 is None:bpy.ops.mesh.primitive_cylinder_add(radius=r,depth=h,vertices=v,location=l,rotation=rot)
+    else:bpy.ops.mesh.primitive_cone_add(radius1=r,radius2=r2,depth=h,vertices=v,location=l,rotation=rot)
+    o=bpy.context.view_layer.objects.active;o.name=n;o.data.materials.append(m)
+    for p in o.data.polygons:p.use_smooth=len(p.vertices)==4
+    if bev:b=o.modifiers.new('b','BEVEL');b.width=bev;b.segments=3;b.limit_method='ANGLE'
+    return o
