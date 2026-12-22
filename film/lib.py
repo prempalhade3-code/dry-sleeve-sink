@@ -97,3 +97,4 @@ def setwet(M_,upto=1e9,gain=8.,n=None,extra=None,sig=.0085):
         H=np.concatenate([co[near][((co[near][None]-h[:,None])**2).sum(2).argmin(1)] for h in np.array_split(H,max(1,len(H)//100))])
         d=((co[near][:,None]-H[None])**2).sum(2);w[near]=1-np.exp(-gain*.35*np.exp(-d/(2*sig**2)).sum(1))
     a=me.attributes.get('wet') or me.attributes.new('wet','FLOAT','POINT');a.data.foreach_set('value',w.astype(np.float32));me.update()
+def tex(m):return [n for n in m.node_tree.nodes if n.type=='TEX_IMAGE']
