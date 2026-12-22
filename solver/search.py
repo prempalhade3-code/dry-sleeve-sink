@@ -11,3 +11,9 @@ def score(rs):
     if not all(r['ok'] for r in rs):return None
     j=[r['runback']+r['splashsleeve']+.3*r['front']+.15*r['deck']+200*max(0,r['lean']-.60)+400*max(0,.90-r['hit']) for r in rs]
     return float(np.mean(j)+.5*max(j))
+def batch(X,phase,seed):
+    cf=[dict(zip(K,map(float,lo+np.clip(x,0,1)*(hi-lo)))) for x in X]
+    fs=[[pool.submit(sim,c,s,seed) for s in ST] for c in cf];J=[]
+    for c,f in zip(cf,fs):
+        rs=[g.result() for g in f];j=score(rs);J.append(j);out.write(json.dumps(dict(phase=phase,seed=seed,cfg=c,J=j,r=rs))+'\n');out.flush()
+    return J
