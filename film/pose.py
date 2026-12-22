@@ -38,3 +38,5 @@ def pb(n):return rig.pose.bones[n]
 def rotw(n,q,piv=None): # rotate bone in world space about its head
     W=rig.matrix_world;p=W@pb(n).head if piv is None else piv
     m=M.Translation(p)@q.to_matrix().to_4x4()@M.Translation(-p)@(W@pb(n).matrix);pb(n).matrix=W.inverted()@m;up()
+wh=lambda n:rig.matrix_world@pb(n).head
+POSES={};up3=V((0,0,1))
