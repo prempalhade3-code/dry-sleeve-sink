@@ -59,3 +59,18 @@ def s2b():
         idle(m,k,'wash','raise',t,head=(-.38*(1-lookup)*t+.03*sm(50,60,k),.10*(1-lookup),.05*sm(50,62,k)),blink=min(bl,1),brow=.9*sm(48,56,k),frown=1.2*sm(28,40,k),eyes=cl if k>20 else None);wmesh(drips(m,k,vis=min(1,t+.2)))
         setcam(c,cl,mix((0,-.05,1.36),(0,-.05,1.435),sm(8,60,k)),mix((25,0,0),(29.5,0,0),sm(8,72,k))[0],(0,-.03,1.45),3.5,shake=.003,k=k)
     return f
+# ---- S3 reality dissolves into the solver
+def reveal(m,vals,rad,ins='transparent',swap=False,edge=2.5):
+    t=m.node_tree;o=[n for n in t.nodes if n.type=='OUTPUT_MATERIAL'][0]
+    if not o.inputs[0].links:return
+    src=o.inputs[0].links[0].from_socket;g=nd(m,'ShaderNodeNewGeometry');d=nd(m,'ShaderNodeVectorMath',operation='DISTANCE');d.inputs[1].default_value=(0,.17,.93);lk(m,g.outputs[0],d.inputs[0]);v=nd(m,'ShaderNodeValue');vals.append(v);wb=nd(m,'ShaderNodeTexNoise',Scale=7.);lk(m,g.outputs[0],wb.inputs[0]);ad=nd(m,'ShaderNodeMath',operation='MULTIPLY_ADD');ad.inputs[1].default_value=.12;lk(m,wb.outputs[0],ad.inputs[0]);lk(m,d.outputs['Value'],ad.inputs[2]);D=ad.outputs[0]
+    gt=nd(m,'ShaderNodeMath',operation='GREATER_THAN');lk(m,D,gt.inputs[0]);lk(m,v.outputs[0],gt.inputs[1]);x=nd(m,'ShaderNodeMixShader');lk(m,gt.outputs[0],x.inputs[0])
+    if ins=='holo':
+        lw=nd(m,'ShaderNodeLayerWeight');lw.inputs[0].default_value=.35;pw=nd(m,'ShaderNodeMath',operation='POWER');pw.inputs[1].default_value=2.2;lk(m,lw.outputs[1],pw.inputs[0]);e=nd(m,'ShaderNodeEmission');e.inputs[0].default_value=(.1,.55,.9,1);tr=nd(m,'ShaderNodeBsdfTransparent');q=nd(m,'ShaderNodeMixShader');ma=nd(m,'ShaderNodeMath',operation='ADD');ma.inputs[1].default_value=.03;lk(m,pw.outputs[0],ma.inputs[0]);lk(m,ma.outputs[0],q.inputs[0]);lk(m,tr.outputs[0],q.inputs[1]);lk(m,e.outputs[0],q.inputs[2]);inside=q.outputs[0]
+    else:inside=nd(m,'ShaderNodeBsdfTransparent').outputs[0]
+    if swap:lk(m,src,x.inputs[1]);lk(m,inside,x.inputs[2])
+    else:lk(m,inside,x.inputs[1]);lk(m,src,x.inputs[2])
+    if edge:
+        s=nd(m,'ShaderNodeMath',operation='SUBTRACT');lk(m,D,s.inputs[0]);lk(m,v.outputs[0],s.inputs[1]);a=nd(m,'ShaderNodeMath',operation='ABSOLUTE');lk(m,s.outputs[0],a.inputs[0]);l=nd(m,'ShaderNodeMath',operation='LESS_THAN');l.inputs[1].default_value=.0045;lk(m,a.outputs[0],l.inputs[0]);e2=nd(m,'ShaderNodeEmission');e2.inputs[0].default_value=(.10,.85,1,1);e2.inputs[1].default_value=edge;y=nd(m,'ShaderNodeMixShader');lk(m,l.outputs[0],y.inputs[0]);lk(m,x.outputs[0],y.inputs[1]);lk(m,e2.outputs[0],y.inputs[2]);lk(m,y.outputs[0],o.inputs[0])
+    else:lk(m,x.outputs[0],o.inputs[0])
+BOX=[(-.30,-.02,-.17),(.30,-.02,-.17),(.30,.45,-.17),(-.30,.45,-.17),(-.30,-.02,.30),(.30,-.02,.30),(.30,.45,.30),(-.30,.45,.30)]
