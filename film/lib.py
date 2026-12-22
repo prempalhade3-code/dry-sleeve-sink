@@ -270,3 +270,6 @@ def Fcav(P,d):
     k=np.maximum(-P[:,2]/d['D'],0);cy=d['m']+d['b']+d['yd']*d['b']*k;s=(np.abs(P[:,0]/d['a'])**d['n']+np.abs((P[:,1]-cy)/d['b'])**d['n']+1e-9)**(1/d['n']);s=s/(1-d['lip']*np.exp(-(k/.14)**2));return s**d['q']+k**d['p']-1
 def cavity(P,d):
     e=5e-4;f=Fcav(P,d);g=np.stack([(Fcav(P+np.eye(3)[i]*e,d)-Fcav(P-np.eye(3)[i]*e,d))/(2*e) for i in range(3)],1);G=np.linalg.norm(g,axis=1);return f/np.maximum(G,1.5),g/np.maximum(G,1e-6)[:,None]
+def _rec(X,r,sm,it,cube=.66):
+    import pysplashsurf as ps
+    o=ps.reconstruction_pipeline(X.astype(np.float32),particle_radius=float(r),smoothing_length=sm,cube_size=cube,iso_surface_threshold=.6,mesh_smoothing_iters=it,mesh_smoothing_weights=True,mesh_cleanup=True,decimate_barnacles=True);m=o[0] if isinstance(o,tuple) else o;q=m.mesh;return np.asarray(q.vertices,np.float32),np.asarray(q.triangles,np.int32)
