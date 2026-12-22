@@ -25,7 +25,7 @@ film/venv/bin/python solver/verify.py main     # also: pick, robust, res, ablate
 
 ## film
 
-Use the finished frames:
+Use the finished frames (needs `gh`, `zstd` and `ffmpeg`):
 
 ```bash
 ./restore.sh render-frames
