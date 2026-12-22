@@ -65,3 +65,16 @@ docs/      method, validation and pipeline notes
 
 Raw particle frames, meshes and rendered frames are too large for git. They are attached to the [v1.0 release](../../releases/tag/v1.0), and `./restore.sh` puts them back in place.
 
+## quick start
+
+```bash
+./solver/build.sh run
+./solver/run $(python3 -c "import json;print(*[f'{k}={v}' for k,v in json.load(open('solver/designs.json'))['optimal'].items()])") stature=1.7 dx=4
+```
+
+This prints one JSON line. `runback` + `splashsleeve` is the sleeve water in mL per 20 s. To open the interactive viewer:
+
+```bash
+python3 -m http.server -d site 8000
+```
+
