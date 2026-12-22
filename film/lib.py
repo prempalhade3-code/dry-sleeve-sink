@@ -386,3 +386,13 @@ def capmat():
     m=bpy.data.materials.get('cap2')
     if m:return m
     m=emis('cap2',(1.,.36,.06),1.5);g=nd(m,'ShaderNodeNewGeometry');s=nd(m,'ShaderNodeSeparateXYZ');lk(m,g.outputs[0],s.inputs[0]);a=nd(m,'ShaderNodeMath',operation='ADD');lk(m,s.outputs[1],a.inputs[0]);lk(m,s.outputs[2],a.inputs[1]);b=nd(m,'ShaderNodeMath',operation='MULTIPLY');b.inputs[1].default_value=260;lk(m,a.outputs[0],b.inputs[0]);p=nd(m,'ShaderNodeMath',operation='PINGPONG');p.inputs[1].default_value=.5;lk(m,b.outputs[0],p.inputs[0]);r=nd(m,'ShaderNodeMapRange');r.inputs[1].default_value=.18;r.inputs[2].default_value=.24;r.inputs[3].default_value=2.4;r.inputs[4].default_value=.75;lk(m,p.outputs[0],r.inputs[0]);lk(m,r.outputs[0],[n for n in m.node_tree.nodes if n.type=='EMISSION'][0].inputs[1]);return m
+def halfsink(path,name='half',z=H0,m=None,spout=True,x0=0.):
+    import bmesh
+    kill(name);o=fmesh(path+'.body',name+'b',m or bpy.data.materials.get('porcelain') or porcelain());bm=bmesh.new();bm.from_mesh(o.data)
+    r=bmesh.ops.bisect_plane(bm,geom=bm.verts[:]+bm.edges[:]+bm.faces[:],plane_co=(x0,0,0),plane_no=(1,0,0),clear_outer=True);ed=[e for e in r['geom_cut'] if isinstance(e,bmesh.types.BMEdge)];f=bmesh.ops.triangle_fill(bm,use_beauty=False,edges=ed,normal=(1,0,0));
+    for q in f['geom']:
+        if isinstance(q,bmesh.types.BMFace):q.material_index=1;q.smooth=False
+    bm.to_mesh(o.data);bm.free();o.data.materials.append(capmat());o.location.z=z
+    if spout:s=fmesh(path+'.spout',name+'s',bpy.data.materials.get('chrome') or chrome());s.location.z=z
+    return o
+FONT='/Applications/Blender.app/Contents/Resources/5.3/datafiles/fonts/Inter.woff2'
