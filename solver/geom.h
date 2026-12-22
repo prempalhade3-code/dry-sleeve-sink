@@ -103,3 +103,5 @@ inline float handSDF(const Arm&A,V3 v){
   float k=sqrtf((fx*fx)/(rx*rx)+(fz*fz)/(rz*rz));float dd=(k-1)*std::min(rx,rz);if(k>1)dd=sqrtf(fx*fx+fz*fz)*(1-1/k);
   dd=yy==0?dd:sqrtf(std::max(dd,0.f)*std::max(dd,0.f)+yy*yy)+std::min(dd,0.f);
   return smin(best,dd,.016f);}
+const float CUFF=.080f,SLEEVE=.006f;
+inline float armCoord(const Arm&A,V3 v){return dot(A.W-v,A.u);} // distance up the arm from the wrist crease
