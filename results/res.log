@@ -1,0 +1,16 @@
+dx=2 classic ok 1/1 sleeve 20.5 max 20.5 runback 0.3 escape 134.8 front 28.8 hit 1.00 lean 0.09 sec 75
+dx=2 vessel ok 1/1 sleeve 134.8 max 134.8 runback 59.2 escape 252.1 front 53.5 hit 1.00 lean 0.09 sec 74
+dx=2 flat ok 1/1 sleeve 32.7 max 32.7 runback 0.1 escape 142.5 front 31.3 hit 1.00 lean 0.09 sec 81
+dx=2 optimal ok 1/1 sleeve 7.6 max 7.6 runback 0.0 escape 49.5 front 11.2 hit 1.00 lean 0.09 sec 86
+dx=2.5 classic ok 2/2 sleeve 16.5 max 18.8 runback 0.0 escape 176.6 front 46.0 hit 0.99 lean 0.34 sec 25
+dx=2.5 vessel ok 2/2 sleeve 87.5 max 144.9 runback 38.5 escape 279.5 front 73.3 hit 1.00 lean 0.09 sec 26
+dx=2.5 flat ok 2/2 sleeve 23.6 max 35.5 runback 0.1 escape 203.1 front 49.4 hit 0.99 lean 0.29 sec 31
+dx=2.5 optimal ok 2/2 sleeve 6.2 max 8.5 runback 0.0 escape 50.1 front 15.2 hit 1.00 lean 0.25 sec 33
+dx=3 classic ok 2/2 sleeve 26.5 max 34.9 runback 0.0 escape 185.3 front 53.0 hit 1.00 lean 0.34 sec 13
+dx=3 vessel ok 2/2 sleeve 126.9 max 223.9 runback 66.5 escape 296.0 front 71.9 hit 1.00 lean 0.09 sec 12
+dx=3 flat ok 2/2 sleeve 22.3 max 34.4 runback 0.0 escape 197.6 front 46.4 hit 0.98 lean 0.29 sec 14
+dx=3 optimal ok 2/2 sleeve 7.4 max 7.9 runback 0.0 escape 50.1 front 15.7 hit 1.00 lean 0.25 sec 13
+dx=4 classic ok 2/2 sleeve 22.1 max 23.3 runback 0.0 escape 200.1 front 50.6 hit 1.00 lean 0.34 sec 3
+dx=4 vessel ok 2/2 sleeve 130.9 max 230.4 runback 73.3 escape 307.8 front 93.7 hit 1.00 lean 0.09 sec 3
+dx=4 flat ok 2/2 sleeve 14.5 max 24.4 runback 0.0 escape 175.7 front 46.0 hit 0.98 lean 0.29 sec 3
+dx=4 optimal ok 2/2 sleeve 3.5 max 4.7 runback 0.0 escape 44.2 front 18.0 hit 1.00 lean 0.25 sec 3
