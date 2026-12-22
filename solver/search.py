@@ -17,3 +17,18 @@ def batch(X,phase,seed):
     for c,f in zip(cf,fs):
         rs=[g.result() for g in f];j=score(rs);J.append(j);out.write(json.dumps(dict(phase=phase,seed=seed,cfg=c,J=j,r=rs))+'\n');out.flush()
     return J
+if __name__=='__main__':
+    rng=np.random.default_rng(7);n=len(K);N=150
+    X=(np.argsort(rng.random((N,n)),0)+rng.random((N,n)))/N;PRE=[json.loads(l) for l in open('results/search.jsonl')] if os.path.exists('results/search.jsonl') else [];PRE=[r for r in PRE if r['phase']=='lhs']
+    J=[r['J'] for r in PRE] if len(PRE)==N else batch(X,'lhs',1)   # resume if the sampling stage is complete
+    ok=[i for i in range(N) if J[i] is not None];top=sorted(ok,key=lambda i:J[i])[:7]
+    lam,mu=20,7;w=np.log(mu+.5)-np.log(np.arange(1,mu+1));w/=w.sum();me=1/(w**2).sum()
+    m=w@X[top];s=.16;C=np.eye(n);ps=np.zeros(n);pc=np.zeros(n)
+    cs=(me+2)/(n+me+5);ds=1+cs;cc=4/(n+4);c1=2/((n+1.3)**2+me);cm=min(1-c1,2*(me-2+1/me)/((n+2)**2+me));chi=n**.5*(1-1/(4*n)+1/(21*n*n))
+    for g in range(9):
+        d,B=np.linalg.eigh(C);A=B*np.sqrt(np.maximum(d,1e-10));Y=(A@rng.standard_normal((n,lam))).T
+        Xg=np.clip(m+s*Y,0,1);Y=(Xg-m)/s;Jg=[j if j is not None else 1e6 for j in batch(Xg,f'gen{g+1}',10+g)]
+        o=np.argsort(Jg)[:mu];y=w@Y[o];m=m+s*y;ps=(1-cs)*ps+np.sqrt(cs*(2-cs)*me)*(B/np.sqrt(np.maximum(d,1e-10))@B.T@y);pc=(1-cc)*pc+np.sqrt(cc*(2-cc)*me)*y
+        C=(1-c1-cm)*C+c1*np.outer(pc,pc)+cm*(Y[o].T*w)@Y[o];s*=np.exp(cs/ds*(np.linalg.norm(ps)/chi-1))
+        print('gen',g+1,'best',round(min(Jg),1),'median',round(float(np.median(Jg)),1),'step',round(float(s),3),dict(zip(K,np.round(lo+m*(hi-lo),4).tolist())),flush=True)
+    json.dump(dict(zip(K,(lo+m*(hi-lo)).tolist())),open('results/mean.json','w'))
