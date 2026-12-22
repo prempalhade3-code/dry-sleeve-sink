@@ -5,3 +5,7 @@ C=lambda:bpy.context.scene
 def link(o,col=None):(col or C().collection).objects.link(o);return o
 def look(o,l,t,roll=0):
     o.location=l;q=(V(t)-V(l)).to_track_quat('-Z','Y');o.rotation_mode='QUATERNION';o.rotation_quaternion=q@Q((0,0,1),roll);return o
+def mat(n,col=(.8,.8,.8),rough=.4,metal=0,**k):
+    m=bpy.data.materials.new(n);m.use_nodes=True;b=m.node_tree.nodes['Principled BSDF'];b.inputs['Base Color'].default_value=(*col,1);b.inputs['Roughness'].default_value=rough;b.inputs['Metallic'].default_value=metal
+    for a,v in k.items():b.inputs[a.replace('_',' ')].default_value=v
+    return m
