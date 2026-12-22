@@ -337,3 +337,7 @@ def surf2(S,f,sub=0.,mist=.10,arms=True,rr=1.45):
 
 # ---------- simulation-world kit
 def attr(m,n):return nd(m,'ShaderNodeAttribute',attribute_name=n)
+def pmat(s=1.0):
+    m=bpy.data.materials.get('pcl')
+    if m:return m
+    m=bpy.data.materials.new('pcl');m.use_nodes=True;t=m.node_tree;t.nodes.clear();a=attr(m,'col');e=t.nodes.new('ShaderNodeEmission');e.inputs[1].default_value=s;d=t.nodes.new('ShaderNodeBsdfDiffuse');x=t.nodes.new('ShaderNodeAddShader');o=t.nodes.new('ShaderNodeOutputMaterial');lk(m,a.outputs[0],e.inputs[0]);lk(m,a.outputs[0],d.inputs[0]);lk(m,e.outputs[0],x.inputs[0]);lk(m,d.outputs[0],x.inputs[1]);lk(m,x.outputs[0],o.inputs[0]);return m
