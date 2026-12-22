@@ -104,3 +104,19 @@ def s4():
         u=k/148;a=math.radians(4+26*sm(0,1,u));rr=1.02-.16*sm(0,1,u);setcam(c,(rr*math.cos(a),.17+rr*math.sin(a)*1.0,1.02+.10*u),(0,.155,.925+.02*u),42,shake=.002,k=k)
         ANCH.update(rimF=(0,.045,H0),rimB=(0,.385,H0),bot=(0,.215,H0-.15),out=(0,.19,H0+.11),cuffL=(-.09,.06,H0+.15),hand=(0,.18,H0-.01),wall=(0,.375,H0-.05))
     return f
+# ---- S5 the search
+def s5a():
+    cycles(7,bounces=4,thr=.06);world((.010,.016,.026),1);G=json.load(open('film/grid.json'));m=mat('gs',(.8,.8,.8),.14,Coat_Weight=.5);oi=nd(m,'ShaderNodeObjectInfo');lk(m,oi.outputs['Color'],bs(m).inputs['Base Color']);lk(m,oi.outputs['Color'],bs(m).inputs['Emission Color']);bs(m).inputs['Emission Strength'].default_value=.10
+    J=np.array([g['J'] if g['J'] is not None else np.nan for g in G],float);best=int(np.nanargmin(J));lo,hi=np.nanpercentile(J,[2,85]);ords=list(range(330));ords.remove(best);mid=7*22+11;ords.insert(mid,best);obs=[];mc=chrome()
+    st=np.array([[0,.05,.85,.62],[.25,.10,.45,.85],[.55,.62,.62,.66],[1,.85,.16,.06]])
+    for i,g in enumerate(ords):
+        x=(i%22-10.5)*.78;y=(i//22-7)*.74;b=fmesh(f'film/sim/grid/{g}.body','g',m);s=fmesh(f'film/sim/grid/{g}.spout','gs',mc);v=J[g];u=np.clip((math.log(v)-math.log(lo))/(math.log(hi)-math.log(lo)),0,1) if v==v else None
+        cc=[np.interp(u,st[:,0],st[:,j]) for j in(1,2,3)] if u is not None else (.02,.02,.025)
+        for o in(b,s):o.color=(*cc,1);obs.append((o,x,y,g==best,i))
+    bpy.ops.mesh.primitive_plane_add(size=60,location=(0,0,-.55));bpy.context.view_layer.objects.active.data.materials.append(mat('fl',(.008,.011,.017),.2));area((0,3,7),(0,0,0),900,6,(.85,.93,1));area((-9,-6,4),(0,0,0),500,3,(.4,.65,1));sp=area((.4,0,2.6),(.39,.0,0),0,.5,(1,.95,.85));c=cam((0,0,1),(0,1,1),28)
+    def f(k):
+        for o,x,y,b,i in obs:
+            d=math.hypot(x-.39,y+1)*2.1;t=sm(d-1,d+9,k*1.35+1);w=.16*math.sin(max(0,k*.22-d*.35))*math.exp(-max(0,k*1.35-d)/22) if t>0 else 0;up=.42*sm(44,60,k) if b else 0;s=max(t*(1+.35*math.sin(t*3.14)),.001);o.scale=(s,)*3;o.location=(x,y-.2,w+up);o.rotation_mode='XYZ';o.rotation_euler=(0,0,(1-t)*2.2+(sm(44,72,k)*1.2 if b else 0))
+        sp.data.energy=60*sm(46,58,k);t=sm(0,72,k);setcam(c,mix((-3.4,5.6,1.15),(.9,1.75,1.35),t),mix((1.4,-1.8,-.3),(.39,.0,.25*sm(40,60,k)),sm(5,60,k)),mix((24,0,0),(36,0,0),t)[0],(.39,.0,.3) if k>36 else (0,.6,0),5.6 if k<36 else 4,roll=.10*(1-t))
+        ANCH['best']=(.39,.0,.42*sm(44,60,k))
+    return f
