@@ -351,3 +351,8 @@ def points(X,col,r,name='pts',loc=(0,0,H0),m=None):
     return o
 STOPS=np.array([[0,.01,.05,.35],[.45,.0,.30,.95],[.9,.05,.85,.90],[1.3,1.,.72,.12],[1.9,1.,.16,.03]])
 def speedcol(v):s=np.linalg.norm(v,axis=1);return np.stack([np.interp(s,STOPS[:,0],STOPS[:,k]) for k in(1,2,3)],1)
+def line(P,r,m,name='ln',cyc=False,loc=(0,0,0)):
+    c=bpy.data.curves.new(name,'CURVE');c.dimensions='3D';c.bevel_depth=r;c.bevel_resolution=1
+    for p in P if isinstance(P[0][0],(list,tuple,np.ndarray,V)) else [P]:
+        s=c.splines.new('POLY');s.points.add(len(p)-1);s.points.foreach_set('co',np.c_[np.array([tuple(q) for q in p]),np.ones(len(p))].astype(np.float32).ravel());s.use_cyclic_u=cyc
+    c.materials.append(m);o=link(bpy.data.objects.new(name,c));o.location=loc;return o
