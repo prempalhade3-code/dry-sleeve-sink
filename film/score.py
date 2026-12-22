@@ -114,3 +114,9 @@ put('mus',p,pad([50,57,62,66],2.7,.05,.3,3000,.10));put('mus',p+2.7,pad([55,59,6
 put('fx',p,stream(2.7,.1,.2),.12)
 for i in range(30):tt=F(892)+2.1*i/30;put('fx',tt,drip(500+i*32),.17,-.5 if i%3 else .5)
 put('fx',F(946),boom(2.2),.85);put('wet',F(946),choir([62,66,69,74],1.6,.03,.8),.5)
+# ---- 8 glory, towel
+put('wet',F(970),choir([50,57,62,66,69,74],2.35,.10,.35),.95);put('mus',F(970),pad([38,50,57,66],2.0,.05,.08,2600,.10))
+for i,m in enumerate((74,78,81,86,90)):put('wet',F(972)+i*.09,bell(m,1.6),.30)
+t=T(.34);u=t/.34;scr=filt(rng.normal(0,1,len(t)),[500,3500],'band')*(np.abs(np.sin(2*np.pi*(3.2*u+1.5*u*u)))**.7)+np.sin(2*np.pi*np.cumsum(700-560*u)/SR)*.35;put('fx',F(1018)-.10,scr*env(len(t),.004,.05),.8)
+for tt,f in((43.05-.35,880),(44.45,700)):put('fx',tt,drip(f),.42);put('wet',tt,drip(f),.45)
+for i,m in enumerate((57,56,55,50)):put('mus',44.02+i*.16,pluck(m,.5 if i<3 else .9),.50 if i<3 else .75);put('wet',44.02+i*.16,pluck(m,.5),.12)
