@@ -99,3 +99,10 @@ def draw(f):
     elif 1050<=f:
         a=e(1050,1058,f);o.t(96,955,'The dry sleeve sink',52,WH,a,700);o.t(98,1000,'Tested in simulation only. Prototype: pending. Towel: also pending.',27,WH,.95*a)
     return o.im
+def comp(src,dst,f):
+    b=Image.open(f'{src}/{f:04d}.png').convert('RGB')
+    if b.size!=(1920,1080):b=b.resize((1920,1080),Image.LANCZOS)
+    g=draw(f).resize((1920,1080),Image.LANCZOS);al=g.getchannel('A')
+    if al.getbbox():
+        sh=al.filter(ImageFilter.GaussianBlur(9)).point(lambda v:min(255,int(v*.95)));b=Image.composite(Image.new('RGB',b.size,(4,8,12)),b,sh.point(lambda v:int(v*.62)));b.paste(g.convert('RGB'),(0,0),al)
+    b.save(f'{dst}/{f:04d}.png',compress_level=1)
