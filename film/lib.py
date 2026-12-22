@@ -62,3 +62,4 @@ def cycles(samples=48,w=1920,h=1080,bounces=8,thr=.03):
     s.render.use_persistent_data=True;r=s.render;r.resolution_x=w;r.resolution_y=h;r.resolution_percentage=100;r.fps=24;r.image_settings.file_format='PNG'
     s.view_settings.view_transform='AgX';s.view_settings.look='AgX - Medium High Contrast'
 HH={}
+def OB(n):return HH[n]
