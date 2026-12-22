@@ -31,3 +31,5 @@ with ThreadPoolExecutor(4) as e:list(e.map(g,[(i,r['cfg']) for i,r in enumerate(
 D=json.load(open('film/designs.json'));A=dict(D['classic']);B=D['optimal'];NM=48
 def m(i):
     t=i/(NM-1);t=t*t*(3-2*t);c={k:A[k]+(B[k]-A[k])*t for k in B};subprocess.run(['nice','solver/fmesh',f'out=film/sim/morph/{i}','res=2.4']+[f'{k}={v}' for k,v in c.items()],capture_output=True)
+with ThreadPoolExecutor(2) as e:list(e.map(m,range(NM)))
+print(len(os.listdir('film/sim/grid')),len(os.listdir('film/sim/morph')),sum(os.path.getsize('film/sim/grid/'+f) for f in os.listdir('film/sim/grid'))/1e6)
