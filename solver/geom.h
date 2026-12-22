@@ -19,3 +19,4 @@ inline V3 norm(V3 a){float l=len(a);return a*(1/(l>1e-12f?l:1e-12f));}
 inline float clampf(float v,float a,float b){return std::min(std::max(v,a),b);}
 inline float sstep(float a,float b,float x){float t=clampf((x-a)/(b-a),0,1);return t*t*(3-2*t);}
 inline float smin(float a,float b,float k){float h=std::max(k-fabsf(a-b),0.f)/k;return std::min(a,b)-h*h*k*.25f;}
+inline float smax(float a,float b,float k){return -smin(-a,-b,k);}
