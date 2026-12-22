@@ -49,3 +49,5 @@ def area(l,t,e,s,col=(1,1,1),sy=None,vis=False):
     d=bpy.data.lights.new('area','AREA');d.energy=e;d.size=s;d.color=col
     if sy:d.shape='RECTANGLE';d.size_y=sy
     o=link(bpy.data.objects.new('area',d));look(o,l,t);o.visible_camera=vis;return o
+def world(col=(.02,.025,.03),s=1):
+    w=bpy.data.worlds.new('w');C().world=w;w.use_nodes=True;b=w.node_tree.nodes['Background'];b.inputs[0].default_value=(*col,1);b.inputs[1].default_value=s;return w
