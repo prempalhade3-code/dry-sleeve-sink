@@ -30,3 +30,4 @@ def choir(ms,d,a=.25,r=1.):
             vib=1+.0035*np.sin(2*np.pi*(5.1+.3*c)*t+rng.uniform(0,6));ph=np.cumsum(hz(m)*vib*2**(rng.uniform(-7,7)/1200))/SR*2*np.pi;o[:,c]+=sum(np.sin(k*ph)/k**.9 for k in range(1,20))
     y=sum(filt(o,[f*.88,f*1.12],'band')*g for f,g in((700,1.),(1150,.7),(2700,.28)));return (y+.12*filt(o,500))*env(len(t),a,r)[:,None]*.16
 def kick(g=1):t=T(.38);return np.tanh(np.sin(2*np.pi*(46*t+34*(1-np.exp(-t*32))/ 9))*np.exp(-t*9)*1.6)*g
+def hat(d=.05):x=rng.normal(0,1,int(.16*SR));return filt(x,7500,'high')*np.exp(-T(.16)/d*1.3)*.35
