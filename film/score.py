@@ -52,3 +52,8 @@ def blip(f,g=.2):t=T(.09);return (np.sin(2*np.pi*f*t)+.3*np.sin(4*np.pi*f*t))*np
 def bell(m,d=1.6,g=.2):t=T(d);f=hz(m);return sum(np.sin(2*np.pi*f*r*t)*np.exp(-t*(2.2+k*2.3))/(k+1) for k,r in enumerate((1,2.01,3.02,5.4)))*g
 def servo(d,f0,f1):t=T(d);u=t/d;f=f0+(f1-f0)*(3*u*u-2*u**3);return filt(np.sign(np.sin(2*np.pi*np.cumsum(f)/SR))*.4+rng.normal(0,.25,len(t)),1600)*env(len(t),.05,.12)*.35
 F=lambda f:f/24
+# ---- 1 the droplet
+t=T(3.3);dr=filt(saw(hz(38),t,(-6,6),12)+.6*saw(hz(45),t,(-4,9),12),420)*np.linspace(.15,1,len(t))**1.3*.24;put('mus',0,dr)
+tr=(saw(hz(81),t,(-10,8),8)*.5+saw(hz(82),t,(5,-6),8)*.5)*(.55+.45*np.sign(np.sin(2*np.pi*13*t)))*np.linspace(0,1,len(t))**2.2*.05;put('wet',0,filt(tr,5000))
+for b,g in((0.05,.7),(.30,.45),(1.05,.8),(1.30,.5),(1.95,.95),(2.18,.6),(2.70,1.1),(2.90,.8)):put('mus',b,filt(kick(),160)*g*1.1)
+put('fx',1.7,whoosh(1.58,True,180,3500),.42);put('fx',F(78),splat(),.95);put('wet',F(78),splat(),.4)
