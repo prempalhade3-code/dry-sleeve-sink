@@ -88,3 +88,18 @@ inline Pose solvePose(const Sink&s,float stature,float shift=0,float gap0=.085f)
     if(P.ok)return P;best=P;best.ok=false;}
   return best;}
 inline float capsule(V3 v,V3 a,V3 b,float r0,float r1){V3 ab=b-a;float h=clampf(dot(v-a,ab)/dot(ab,ab),0,1);return len(v-(a+ab*h))-(r0+(r1-r0)*h);}
+inline float handSDF(const Arm&A,V3 v){
+  V3 hl=norm(cross(A.hu,V3{0,0,1})),hw=cross(hl,A.hu);V3 r=v-A.H;float X=dot(r,hl),Y=dot(r,A.hu),Z=dot(r,hw);
+  float qx=fabsf(X)-.029f,qy=fabsf(Y)-.034f,qz=fabsf(Z+.10f*X*X/.03f)-.002f;
+  float palm=sqrtf(std::max(qx,0.f)*std::max(qx,0.f)+std::max(qy,0.f)*std::max(qy,0.f)+std::max(qz,0.f)*std::max(qz,0.f))+std::min(std::max(qx,std::max(qy,qz)),0.f)-.0125f;
+  float best=palm;float L[4]={.066f,.075f,.070f,.054f};
+  for(int i=0;i<4;i++){float fx=(-.0295f+.0197f*i)*A.side;V3 a{fx,.040f,0},b{fx*1.08f,.040f+L[i]*.52f,-.004f},c{fx*1.10f,.040f+L[i],-.016f};
+    V3 p{X,Y,Z};float f=std::min(capsule(p,a,b,.0092f,.0086f),capsule(p,b,c,.0086f,.0074f));best=smin(best,f,.007f);}
+  V3 p{X,Y,Z};float s=A.side;best=smin(best,capsule(p,{-s*.026f,-.028f,-.004f},{-s*.050f,.008f,-.010f},.0125f,.0100f),.012f);
+  best=smin(best,capsule(p,{-s*.050f,.008f,-.010f},{-s*.054f,.036f,-.013f},.0100f,.0082f),.005f);
+  // wrist and forearm: elliptical taper
+  V3 fr=v-A.W;float ay=dot(fr,A.u),fx=dot(fr,A.l),fz=dot(fr,A.w);float L2=len(A.E-A.W);float h=clampf(-ay/L2,0,1);
+  float bulge=sstep(0,.55f,h);float rx=.027f+.017f*bulge,rz=.0195f+.019f*bulge;float yy=ay-clampf(ay,-L2,.012f);
+  float k=sqrtf((fx*fx)/(rx*rx)+(fz*fz)/(rz*rz));float dd=(k-1)*std::min(rx,rz);if(k>1)dd=sqrtf(fx*fx+fz*fz)*(1-1/k);
+  dd=yy==0?dd:sqrtf(std::max(dd,0.f)*std::max(dd,0.f)+yy*yy)+std::min(dd,0.f);
+  return smin(best,dd,.016f);}
