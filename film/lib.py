@@ -37,3 +37,11 @@ def chrome():return mat('chrome',(.86,.87,.88),.045,1)
 def glassw():
     m=mat('water',(1,1,1),0,0,Transmission_Weight=1,IOR=1.333);p=nd(m,'ShaderNodeLightPath');t=nd(m,'ShaderNodeBsdfTransparent');t.inputs[0].default_value=(.97,.985,.985,1);x=nd(m,'ShaderNodeMixShader');a=nd(m,'ShaderNodeMath',operation='MAXIMUM')
     lk(m,p.outputs['Is Shadow Ray'],a.inputs[0]);lk(m,p.outputs['Is Diffuse Ray'],a.inputs[1]);lk(m,a.outputs[0],x.inputs[0]);lk(m,bs(m).outputs[0],x.inputs[1]);lk(m,t.outputs[0],x.inputs[2]);lk(m,x.outputs[0],m.node_tree.nodes['Material Output'].inputs[0]);return m
+def sink(n,z=0):
+    a=fmesh(f'film/sim/{n}.body',n+'_body',bpy.data.materials.get('porcelain') or porcelain());b=fmesh(f'film/sim/{n}.spout',n+'_spout',bpy.data.materials.get('chrome') or chrome())
+    g=GEO[n]
+    bpy.ops.mesh.primitive_cylinder_add(radius=.021,depth=.004,vertices=64,location=(0,g['yc']+DR.get(n,0),-g['D']+.0035+z));d=bpy.context.view_layer.objects.active;d.name=n+'_drain';d.data.materials.append(bpy.data.materials['chrome'])
+    w=d.modifiers.new('b','BEVEL');w.width=.0015;w.segments=3
+    for o in(a,b):o.location.z=z
+    return a,b,d
+DR={'classic':0,'optimal':.18*.205,'reject':-.0556*.1643}
