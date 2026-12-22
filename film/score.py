@@ -66,3 +66,8 @@ for i,m in seq:
 for i,m in((1.5,69),(2.5,72),(5.5,69),(6.5,73),(9,74),(9.5,72),(10,69),(10.5,65)):put('mus',F(92)+i*bt,pluck(m,.5),.42,.35)
 put('fx',F(178),stream(.25,.001,.22),.25);put('mus',F(178),pluck(38,1.4),.7);put('mus',F(178),pluck(50,1.2),.4)
 for tt,f in((8.62,820),(9.12,1040),(9.55,760),(9.98,930)):put('fx',tt,drip(f),.34,rng.uniform(-.4,.4));put('wet',tt,drip(f),.30)
+# ---- 3 freeze and dissolve
+put('fx',F(250)-.02,boom(1.2),.35);put('wet',F(250),bell(86,2.4),.55);t=T(2.6);put('wet',F(250),filt(np.stack([saw(hz(m),t,(-14,3,12),10) for m in(62,69)],1),2600)*np.linspace(0,1,len(t))[:,None]**1.5*.085)
+put('fx',F(262),whoosh(2.1,True,160,9000),.75)
+for i in range(38):tt=F(264)+2.05*(i/38)**.62;put('wet',tt,blip(hz(74+[0,3,5,7,10,12][i%6]+12*(i%3==0)),.09),1,rng.uniform(-.8,.8))
+put('fx',F(312)-.01,boom(2.4),.80)
