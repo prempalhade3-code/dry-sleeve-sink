@@ -264,3 +264,5 @@ def wmesh(d,name='water',m=None,z=H0,loc=None):
     else:o=link(bpy.data.objects.new(name,me));o.location=loc or (0,0,z)
     return o
 DES=json.load(open('film/designs.json'))
+def _sp(n):
+    d=dict(a=.23,b=.17,m=.045,D=.15,n=2.3,p=2,q=3,yd=0,lip=0,fd=0);d.update({k:v for k,v in DES[n].items() if k in d});return d
