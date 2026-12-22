@@ -34,3 +34,4 @@ for m in body.modifiers:
     if m.type=='SUBSURF':m.levels=m.render_levels=1
 SC=1.035
 rig.rotation_euler=(0,0,math.pi);rig.scale=(SC,)*3;up()
+def pb(n):return rig.pose.bones[n]
