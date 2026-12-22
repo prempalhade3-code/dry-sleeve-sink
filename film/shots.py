@@ -74,3 +74,4 @@ def reveal(m,vals,rad,ins='transparent',swap=False,edge=2.5):
         s=nd(m,'ShaderNodeMath',operation='SUBTRACT');lk(m,D,s.inputs[0]);lk(m,v.outputs[0],s.inputs[1]);a=nd(m,'ShaderNodeMath',operation='ABSOLUTE');lk(m,s.outputs[0],a.inputs[0]);l=nd(m,'ShaderNodeMath',operation='LESS_THAN');l.inputs[1].default_value=.0045;lk(m,a.outputs[0],l.inputs[0]);e2=nd(m,'ShaderNodeEmission');e2.inputs[0].default_value=(.10,.85,1,1);e2.inputs[1].default_value=edge;y=nd(m,'ShaderNodeMixShader');lk(m,l.outputs[0],y.inputs[0]);lk(m,x.outputs[0],y.inputs[1]);lk(m,e2.outputs[0],y.inputs[2]);lk(m,y.outputs[0],o.inputs[0])
     else:lk(m,x.outputs[0],o.inputs[0])
 BOX=[(-.30,-.02,-.17),(.30,-.02,-.17),(.30,.45,-.17),(-.30,.45,-.17),(-.30,-.02,.30),(.30,-.02,.30),(.30,.45,.30),(-.30,.45,.30)]
+def dombox(m):return line([[BOX[a],BOX[b]] for a,b in((0,1),(1,2),(2,3),(3,0),(4,5),(5,6),(6,7),(7,4),(0,4),(1,5),(2,6),(3,7))],.0008,m,'dom',loc=(0,0,H0))
