@@ -273,3 +273,14 @@ def cavity(P,d):
 def _rec(X,r,sm,it,cube=.66):
     import pysplashsurf as ps
     o=ps.reconstruction_pipeline(X.astype(np.float32),particle_radius=float(r),smoothing_length=sm,cube_size=cube,iso_surface_threshold=.6,mesh_smoothing_iters=it,mesh_smoothing_weights=True,mesh_cleanup=True,decimate_barnacles=True);m=o[0] if isinstance(o,tuple) else o;q=m.mesh;return np.asarray(q.vertices,np.float32),np.asarray(q.triangles,np.int32)
+def surf2(S,f,sub=0.,keep=None):
+    P,_=S.raw(f);X=P[:,:3]+P[:,3:6]*(sub/96.)
+    if keep is not None:X=X[keep(X)]
+    if len(X)<40:return None
+    d=_sp(S.n);c,g=cavity(X.astype(np.float64),d);film=(c>-.0034)&(X[:,2]<-.004);out=[]
+    if film.sum()>40:
+        Y=X[film]+g[film]*np.clip(-.0002-c[film],0,.0011)[:,None];out.append(_rec(Y,S.dx/2*2.5,2.0,30,.5))
+    if (~film).sum()>40:out.append(_rec(X[~film],S.dx/2*1.45,2.,16))
+    if len(out)==1:return out[0]
+    return np.concatenate([out[0][0],out[1][0]]),np.concatenate([out[0][1],out[1][1]+len(out[0][0])])
+_BV={}
